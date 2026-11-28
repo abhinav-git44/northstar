@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>North Star prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, plain-spoken, exact - a statement from a careful bank, never a casino.
+   IDEA: a well-kept passbook - every number says what state it is in.
+   PICTURE: the balance bar - cleared money split into available and reserved, pending drawn outside it.
+   COLOUR and TYPE: white and concrete planes, ink text, one spruce accent for progress; muted status tones. Inter, tabular figures.
+   LAYOUT: app shell - sidebar on desktop, bottom tabs on phones; one column of calm cards. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f3f0,#141618);--surf:light-dark(#ffffff,#1c1f22);--sub:light-dark(#f7f7f4,#22262a);
+--ink:light-dark(#15191d,#eceeef);--mut:light-dark(#5b6268,#a3aab0);--line:light-dark(#e2e2dd,#30353a);
+--acc:light-dark(#1f5c55,#7cc4b8);--accbg:light-dark(#e4efec,#1f3532);
+--ok:light-dark(#1f6b4f,#79c9a5);--okbg:light-dark(#e3f1ea,#1c3329);
+--info:light-dark(#2d528a,#93b4e6);--infobg:light-dark(#e6edf7,#1e2a3b);
+--warn:light-dark(#8a5a0b,#e6bb6b);--warnbg:light-dark(#f8efdc,#352b17);
+--bad:light-dark(#a3412b,#ee9a85);--badbg:light-dark(#f8e7e2,#3a231d);
+--rev:light-dark(#5b4a8a,#b8a8e6);--revbg:light-dark(#eeeaf7,#2a2538);
+--neu:light-dark(#4f565c,#b5bbc0);--neubg:light-dark(#eeeeea,#2a2e32);
+--r:14px;--sh:0 1px 2px rgba(20,25,30,.05),0 1px 0 rgba(20,25,30,.03)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;font-feature-settings:"tnum" 1,"cv11" 1}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--acc)}
+h1{font-size:clamp(24px,3vw,30px);line-height:1.15;margin:0 0 4px;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:17px;margin:0 0 12px;letter-spacing:-.005em}
+h3{font-size:15px;margin:0 0 6px}
+p{margin:0 0 10px}
+.mut{color:var(--mut)}.sm{font-size:13.5px}.xs{font-size:13px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.demo-bar{background:var(--ink);color:var(--bg);font-size:13px;padding:7px 16px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
+.demo-bar b{font-weight:600}
+@media(max-width:600px){.demo-bar{font-size:12px;gap:6px;padding:6px 12px}}
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:calc(100vh - 34px);background:linear-gradient(90deg,var(--surf) 0 231px,var(--line) 231px 232px,transparent 232px)}
+.side{padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 20px;font-weight:700;font-size:19px;letter-spacing:-.02em}
+.mark{width:28px;height:28px;border-radius:8px;background:var(--acc);display:grid;place-items:center}
+.mark i{display:block;width:14px;height:4px;background:var(--surf);border-radius:2px;box-shadow:0 6px 0 var(--surf),0 -6px 0 var(--surf);transform:skewX(-12deg)}
+.nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:var(--mut);text-decoration:none;font-weight:500;min-height:44px}
+.nav a:hover{background:var(--sub);color:var(--ink)}
+.nav a[aria-current=page]{background:var(--accbg);color:var(--acc)}
+.side .foot{margin-top:auto;padding:12px;font-size:12.5px;color:var(--mut)}
+main{padding:28px clamp(16px,3.5vw,44px) 110px;max-width:1120px;width:100%}
+.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ico.s{width:16px;height:16px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.fresh{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--sh)}
+.card.flat{background:var(--sub);box-shadow:none}
+.hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px}
+.hd h2{margin:0}
+.link{background:none;border:0;padding:6px 0;color:var(--acc);font-weight:600;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;gap:4px;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:11px;border:1px solid transparent;font-weight:600;cursor:pointer;text-decoration:none;font-size:15px;transition:background .15s}
+.btn.pri{background:var(--ink);color:var(--surf)}
+.btn.pri:hover{background:color-mix(in srgb,var(--ink) 85%,var(--acc))}
+.btn.sec{background:var(--surf);border-color:var(--line);color:var(--ink)}
+.btn.sec:hover{background:var(--sub)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.full{width:100%}
+h1[tabindex="-1"]:focus{outline:none}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 70%,transparent);outline-offset:2px;border-radius:6px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;padding:3px 9px 3px 7px;border-radius:999px;white-space:nowrap;line-height:1.4}
+.chip .ico{width:14px;height:14px;stroke-width:2.2}
+.t-ok{color:var(--ok);background:var(--okbg)}.t-info{color:var(--info);background:var(--infobg)}.t-warn{color:var(--warn);background:var(--warnbg)}
+.t-bad{color:var(--bad);background:var(--badbg)}.t-review{color:var(--rev);background:var(--revbg)}.t-neutral{color:var(--neu);background:var(--neubg)}
+/* alert */
+.alert{display:flex;gap:14px;padding:16px 18px;border-radius:var(--r);border:1px solid;margin-bottom:16px;align-items:flex-start}
+.alert .ico{margin-top:2px}
+.alert h3{margin:0 0 2px}
+.alert p{margin:0 0 10px;color:var(--ink)}
+.alert.warn{background:var(--warnbg);border-color:color-mix(in srgb,var(--warn) 30%,transparent);color:var(--warn)}
+.alert.bad{background:var(--badbg);border-color:color-mix(in srgb,var(--bad) 30%,transparent);color:var(--bad)}
+.alert.info{background:var(--infobg);border-color:color-mix(in srgb,var(--info) 25%,transparent);color:var(--info)}
+.alert.review{background:var(--revbg);border-color:color-mix(in srgb,var(--rev) 30%,transparent);color:var(--rev)}
+.alert.ok{background:var(--okbg);border-color:color-mix(in srgb,var(--ok) 30%,transparent);color:var(--ok)}
+.alert .acts{display:flex;gap:10px;flex-wrap:wrap}
+.alert .btn{min-height:40px;padding:0 16px;font-size:14px}
+/* balance hero */
+.big{font-size:clamp(36px,5vw,48px);font-weight:700;letter-spacing:-.025em;line-height:1.05;margin:4px 0 6px}
+.lbl{font-size:13.5px;color:var(--mut);font-weight:500;display:flex;align-items:center;gap:6px}
+.tip{background:none;border:0;padding:2px;color:var(--mut);cursor:pointer;display:inline-flex;border-radius:50%}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px;margin:18px 0 6px;background:transparent}
+.bar span{display:block;height:100%}
+.b-av{background:var(--acc)}.b-rs{background:color-mix(in srgb,var(--acc) 35%,var(--line))}
+.b-pd{background:repeating-linear-gradient(135deg,transparent 0 4px,color-mix(in srgb,var(--info) 30%,transparent) 4px 7px);border:1.5px dashed color-mix(in srgb,var(--info) 60%,transparent);border-radius:0 7px 7px 0}
+.legend{display:grid;gap:2px;margin-top:12px}
+.lg{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.lg:first-child{border-top:0}
+.sw{width:12px;height:12px;border-radius:3px}
+.lg .n{font-weight:600}
+.lg small{display:block;color:var(--mut);font-size:13px;line-height:1.35}
+.sep{height:1px;background:var(--line);margin:4px 0}
+/* lists */
+.rows{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 8px;border-top:1px solid var(--line);cursor:pointer;border-radius:10px;width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0}
+.rows li:first-child .row{border-top:0}
+.row:hover{background:var(--sub)}
+.av{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--sub);color:var(--mut)}
+.row .t{font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .s{font-size:13px;color:var(--mut)}
+.row .r{text-align:right;display:grid;justify-items:end;gap:4px}
+.amt{font-weight:600}
+.amt.in{color:var(--ink)}.amt.out{color:var(--ink)}.amt.x{color:var(--mut);text-decoration:line-through}
+/* progress */
+.prog{height:10px;background:var(--neubg);border-radius:5px;overflow:hidden;display:flex}
+.prog span{background:var(--acc)}.prog span+span{background:color-mix(in srgb,var(--acc) 40%,var(--line))}
+.debt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.debt:first-child{border-top:0}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;text-align:right;font-weight:500}
+/* explainer */
+.ex{display:grid;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ex div{display:grid;grid-template-columns:170px minmax(0,1fr);gap:14px;padding:12px 16px;border-top:1px solid var(--line);background:var(--surf)}
+.ex div:first-child{border-top:0}
+.ex dt{font-size:13px;color:var(--mut);font-weight:600}
+.ex dd{margin:0}
+.ex .act dd{font-weight:600}
+/* timeline */
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl li{position:relative;padding:0 0 18px 34px}
+.tl li:last-child{padding-bottom:0}
+.tl li::before{content:"";position:absolute;left:11px;top:22px;bottom:-2px;width:2px;background:var(--line)}
+.tl li:last-child::before{display:none}
+.dot{position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);background:var(--surf)}
+.dot .ico{width:13px;height:13px;stroke-width:2.6}
+.tl .done .dot{background:var(--ok);border-color:var(--ok);color:var(--surf)}
+.tl .cur .dot{border-color:var(--info);color:var(--info);background:var(--infobg)}
+.tl .warn .dot{border-color:var(--warn);color:var(--warn);background:var(--warnbg)}
+.tl .bad .dot{border-color:var(--bad);color:var(--bad);background:var(--badbg)}
+.tl .rev .dot{border-color:var(--rev);color:var(--rev);background:var(--revbg)}
+.tl .todo{color:var(--mut)}
+.tl b{display:block;font-weight:600}
+.tl small{color:var(--mut);font-size:13px;display:block}
+/* forms */
+.field{display:grid;gap:6px;margin-bottom:16px}
+.field label,.legend-t{font-weight:600;font-size:14px}
+.inp{min-height:48px;border:1px solid color-mix(in srgb,var(--line) 60%,var(--mut));border-radius:10px;padding:10px 14px;background:var(--surf);font-size:16px;width:100%}
+.inp:focus{outline:3px solid color-mix(in srgb,var(--acc) 40%,transparent);border-color:var(--acc)}
+.inp[aria-invalid=true]{border-color:var(--bad)}
+.err{color:var(--bad);font-size:13.5px;display:flex;gap:6px;align-items:center}
+.hint{color:var(--mut);font-size:13px}
+.money{position:relative}.money span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:18px}
+.money .inp{padding-left:30px;font-size:20px;font-weight:600}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.opt label{display:block;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;background:var(--surf);height:100%}
+.opt label b{display:block;font-size:17px}
+.opt label small{color:var(--mut);font-size:12.5px}
+.opt input:checked+label{border-color:var(--acc);background:var(--accbg);box-shadow:inset 0 0 0 1px var(--acc)}
+.opt input:focus-visible+label{outline:3px solid color-mix(in srgb,var(--acc) 50%,transparent);outline-offset:2px}
+.opt input:disabled+label{opacity:.55;cursor:not-allowed}
+.steps{display:flex;gap:6px;margin:6px 0 22px;list-style:none;padding:0}
+.steps li{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.steps li.on{background:var(--acc)}
+.narrow{max-width:620px}
+.check{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--sub);cursor:pointer}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--acc);flex:none}
+.note{display:flex;gap:10px;padding:12px 14px;border-radius:12px;background:var(--infobg);color:var(--info);font-size:14px;margin-bottom:16px}
+.note p{color:var(--ink);margin:0}
+.note.warn{background:var(--warnbg);color:var(--warn)}
+.foot-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--mut);text-decoration:none;font-weight:500;font-size:14px;margin-bottom:14px;min-height:32px}
+.amtbig{font-size:clamp(30px,4vw,40px);font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{border:1px solid var(--line);background:var(--surf);border-radius:999px;padding:7px 14px;cursor:pointer;font-weight:500;font-size:14px;min-height:38px}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--surf);border-color:var(--ink)}
+.grp{font-size:12.5px;font-weight:600;color:var(--mut);margin:16px 8px 4px}
+.wf{display:grid;gap:0}
+.wf .lg{grid-template-columns:minmax(0,1fr) auto}
+.ind{padding-left:18px}
+.spin{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}*{transition:none!important}}
+.okmark{width:56px;height:56px;border-radius:50%;background:var(--okbg);color:var(--ok);display:grid;place-items:center;margin-bottom:14px}
+.okmark .ico{width:28px;height:28px;stroke-width:2.4}
+.okmark.info{background:var(--infobg);color:var(--info)}
+.skel{background:linear-gradient(90deg,var(--sub),var(--line),var(--sub));background-size:200% 100%;animation:sk 1.4s infinite;border-radius:8px;height:14px}
+@keyframes sk{to{background-position:-200% 0}}
+/* demo panel */
+.demo-btn{position:fixed;right:18px;bottom:18px;z-index:30;background:var(--surf);color:var(--ink);border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.14)}
+.panel{position:fixed;right:18px;bottom:76px;z-index:31;width:min(360px,calc(100vw - 36px));background:var(--surf);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.2);padding:18px;max-height:calc(100vh - 120px);overflow:auto}
+.panel[hidden]{display:none}
+.scen{display:grid;gap:6px;margin:10px 0 14px}
+.scen label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;border:1px solid var(--line);cursor:pointer;font-size:14px}
+.scen label:has(input:checked){border-color:var(--acc);background:var(--accbg)}
+.scen input{accent-color:var(--acc);margin-top:3px}
+.scen small{display:block;color:var(--mut);font-size:12.5px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--surf);padding:12px 18px;border-radius:12px;font-size:14px;z-index:40;box-shadow:0 10px 30px rgba(0,0,0,.2);max-width:calc(100vw - 32px)}
+.dlg{position:fixed;inset:0;background:rgba(15,18,22,.45);display:grid;place-items:center;z-index:50;padding:16px}
+.dlg .card{max-width:460px;width:100%}
+.tabbar{display:none}
+@media (max-width:900px){
+ .shell{grid-template-columns:minmax(0,1fr);background:none}
+ .side{display:none}
+ .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;left:0;right:0;background:var(--surf);border-top:1px solid var(--line);z-index:20;padding:4px 2px calc(4px + env(safe-area-inset-bottom))}
+ .tabbar a{display:grid;justify-items:center;gap:2px;font-size:11.5px;color:var(--mut);text-decoration:none;padding:6px 0;min-height:48px;font-weight:500}
+ .tabbar a[aria-current=page]{color:var(--acc)}
+ .g2{grid-template-columns:minmax(0,1fr)}
+ .demo-btn{bottom:76px}.panel{bottom:132px}
+ main{padding-top:20px}
+}
+@media (max-width:560px){
+ .ex div{grid-template-columns:minmax(0,1fr);gap:2px}
+ .card{padding:16px}
+ .row{grid-template-columns:34px minmax(0,1fr) auto;gap:10px;padding:12px 4px}
+ .av{width:34px;height:34px}
+ .demo-btn span{display:none}
+}
+.mhead{display:none}
+@media (max-width:900px){.mhead{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;margin-bottom:14px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---- v2 skin: navy rail, tinted hero, milestone stepper (inspired by reference dashboards) ---- */
+:root{--bg:light-dark(#f4f6f9,#10141a);--surf:light-dark(#ffffff,#19202a);--sub:light-dark(#f6f8fb,#202834);--line:light-dark(#e3e8ef,#2c3441);
+--ink:light-dark(#141b2d,#e9edf3);--mut:light-dark(#566175,#a3adbd);
+--acc:light-dark(#1d7f47,#6fd39a);--accbg:light-dark(#eaf7ef,#16302a);--accbar:light-dark(#34a865,#4cc07e);
+--nav:#0f1b31;--navy:light-dark(#1c2552,#3b4796);--navybg:light-dark(#f2f1fd,#222540);--navyln:light-dark(#dcd9f6,#34375a);
+--sh:0 1px 2px rgba(16,27,49,.05),0 6px 20px rgba(16,27,49,.04);--r:16px}
+.shell{background:linear-gradient(90deg,var(--nav) 0 240px,transparent 240px);grid-template-columns:240px minmax(0,1fr)}
+.side{color:#c3ccdb;padding:24px 16px}
+.brand{color:#fff;padding:4px 8px 26px}
+.brand small{display:block;font-size:12.5px;font-weight:500;color:#9fb0c8;letter-spacing:0}
+.mark{background:#2faa62;width:34px;height:34px;border-radius:10px}
+.mark i{background:#fff;box-shadow:0 6px 0 #fff,0 -6px 0 #fff}
+.nav a{color:#b8c2d3;border-radius:11px}
+.nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav a[aria-current=page]{background:rgba(255,255,255,.11);color:#fff;font-weight:600}
+.helpc{margin-top:auto;background:rgba(255,255,255,.07);border-radius:14px;padding:14px;display:grid;gap:10px;color:#dfe6f1}
+.helpc .hh{display:flex;gap:10px;align-items:center}.helpc b{display:block;color:#fff}.helpc small{color:#9fb0c8;font-size:12.5px}
+.helpc .btn{min-height:40px;background:#fff;color:#0f1b31;font-size:14px}
+.helpc p{margin:0;font-size:11.5px;color:#8396b2;line-height:1.4}
+.btn.pri{background:var(--navy);color:#fff}
+.btn.pri:hover{background:color-mix(in srgb,var(--navy) 85%,#000)}
+.card{border-radius:var(--r)}
+.tb{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}
+.tb-r{display:flex;gap:10px;align-items:center}
+.bell{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--surf);display:grid;place-items:center;cursor:pointer;position:relative;color:var(--ink)}
+.bell .bdot{position:absolute;left:auto;top:9px;right:11px;width:9px;height:9px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 2px var(--surf)}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--navybg);color:var(--navy);display:grid;place-items:center;font-weight:700;font-size:17px}
+.icirc{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;flex:none}
+.icirc .ico{width:28px;height:28px;stroke-width:1.7}
+.icirc.g{background:color-mix(in srgb,var(--accbar) 20%,var(--surf));color:var(--acc)}
+.icirc.n{background:var(--navyln);color:var(--navy)}
+.icirc.sm{width:38px;height:38px}.icirc.sm .ico{width:19px;height:19px}
+.hero{padding:0;overflow:hidden}
+.hero-top{background:var(--accbg);padding:22px 22px 18px;display:flex;gap:18px;align-items:flex-start}
+.hrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;padding:4px 11px;border-radius:999px}
+.pill.ok{background:color-mix(in srgb,var(--accbar) 22%,var(--surf));color:var(--acc)}
+.hero .bar{margin:16px 0 0}
+.b-av{background:var(--accbar)}.b-rs{background:color-mix(in srgb,var(--accbar) 38%,var(--line))}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat{padding:14px 18px 16px;border-left:1px solid var(--line)}
+.stat:first-child{border-left:0}
+.stat b{display:block;font-size:19px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.stat span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+.stat .sw{display:inline-block}
+.stat small{display:block;font-size:12px;color:var(--mut);margin-top:2px;line-height:1.3}
+.acct{display:flex;justify-content:space-between;gap:10px;padding:10px 22px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mut);flex-wrap:wrap}
+.acct b{color:var(--ink)}
+.nextc{background:var(--navybg);border-color:var(--navyln)}
+.nextc .top2{display:flex;gap:16px;align-items:flex-start;margin-bottom:16px}
+.g2b{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.g2c{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.ch{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.ch h2{margin:0}.ch .link{margin-left:auto}
+.ch .ico{color:var(--acc)}
+.pctrow{display:flex;justify-content:space-between;align-items:baseline;font-size:17px;margin-bottom:10px}
+.pctrow b{font-size:19px}
+.prog{height:12px;border-radius:6px}
+.prog span{background:var(--accbar)}
+.stepper{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:22px;list-style:none;padding:0}
+.stepper li{position:relative;text-align:center;font-size:13px;padding:0 4px}
+.stepper li::before{content:"";position:absolute;top:13px;left:-50%;right:50%;height:2px;background:var(--line)}
+.stepper li:first-child::before{display:none}
+.stepper li.done::before,.stepper li.cur::before{background:var(--accbar)}
+.sdot{position:relative;z-index:1;width:28px;height:28px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;border:2px solid var(--line);background:var(--surf)}
+.done .sdot{background:var(--accbar);border-color:var(--accbar);color:#fff}
+.done .sdot .ico{width:15px;height:15px;stroke-width:3}
+.cur .sdot{border-color:var(--accbar)}.cur .sdot::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--accbar)}
+.stepper b{display:block;font-weight:600;line-height:1.25}.stepper small{color:var(--mut);font-size:12px}
+.todo b{font-weight:500;color:var(--mut)}
+.sumr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0}
+.sumr div{display:contents}
+.sumr dt,.sumr dd{padding:10px 0;border-bottom:1px solid var(--line);margin:0}
+.sumr dd{text-align:right;font-weight:600}
+.hl{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--accbg);color:var(--acc);border-radius:12px;padding:13px 14px;margin-top:12px;font-weight:700;font-size:16px}
+.mono{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff;flex:none}
+.drow{display:grid;grid-template-columns:38px minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.drow:first-child{border-top:0}
+.drow .t{font-weight:600}
+.av{border-radius:50%;background:var(--accbg);color:var(--acc)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.tile{border-radius:14px;padding:16px 18px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;min-height:74px;text-decoration:none}
+.tile b{font-size:28px;letter-spacing:-.02em}
+.tile small{display:block;font-weight:500;opacity:.9;font-size:12.5px}
+.tl-g{background:#1d7a44}.tl-b{background:#2f5fc4}.tl-o{background:#a85a17}.tl-s{background:#4f5868}.tl-r{background:#a3412b}
+.stamp{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:13.5px}
+.docrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.docrow:first-child{border-top:0}
+.notif{display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.notif:first-of-type{border-top:0}
+@media (max-width:900px){.shell{background:none}.g2b,.g2c{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(3){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}
+ .hero-top{padding:18px}.hero-top .icirc{display:none}.stepper small{display:none}.stepper{font-size:12px}.stepper li{font-size:11.5px}
+ .drow{grid-template-columns:34px minmax(0,1fr) auto}.drow .num.dm{display:none}.tile b{font-size:22px}.bell,.avatar{width:40px;height:40px}}
+.nextup{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.nextup>div{display:flex;gap:12px;align-items:flex-start}.nextup p{margin:0;font-size:14px;line-height:1.4}
+@media(max-width:560px){.nextup{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="demo-bar" role="note"><b>Prototype</b> All accounts, payments and people are simulated. No real money moves.</div>
+<div class="shell">
+  <aside class="side" aria-label="Main">
+    <div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="#fff" aria-hidden="true"><path d="M12 2l2.9 6.9 7.1.7-5.4 4.7 1.6 7.7-6.2-3.7-6.2 3.7 1.6-7.7L2 9.6l7.1-.7z"/></svg></span><span>North Star<small>Know where you stand</small></span></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="helpc" id="sidefoot"></div>
+  </aside>
+  <main id="main" tabindex="-1"></main>
+</div>
+<nav class="tabbar" id="tabbar" aria-label="Main"></nav>
+<button class="btn demo-btn" id="demoBtn" aria-expanded="false" aria-controls="panel"><svg class="ico" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span>Demo controls</span></button>
+<div class="panel" id="panel" hidden role="dialog" aria-label="Demo controls"></div>
+<div id="live" class="sr" aria-live="polite"></div>
+<div id="layer"></div>
+
+<script>
+{
+/* ---------- icons ---------- */
+const P={check:'<path d="M20 6 9 17l-5-5"/>',clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+hourglass:'<path d="M5 22h14M5 2h14M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2"/>',
+undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',x:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/>',
+shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+bank:'<path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l8 5H4z"/>',help:'<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/>',
+chev:'<path d="m9 18 6-6-6-6"/>',left:'<path d="m12 19-7-7 7-7M19 12H5"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>',
+phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>',
+msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',plus:'<path d="M12 5v14M5 12h14"/>',
+in:'<path d="M12 5v14M19 12l-7 7-7-7"/>',out:'<path d="M12 19V5M5 12l7-7 7 7"/>',
+fee:'<path d="M4 2v20l3-2 3 2 3-2 3 2 3-2 3 2V2l-3 2-3-2-3 2-3-2-3 2z"/><path d="M8 8h8M8 12h8"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h6M16 13H8M16 17H8M10 9H8"/>',target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',layers:'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>',headset:'<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>',wallet:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',bag:'<path d="M9 3h6l-1.5 3h-3z"/><path d="M10.5 6C6 8 4 12 4 15.5 4 19 6.5 21 12 21s8-2 8-5.5C20 12 18 8 13.5 6"/><path d="M14 11.5c-.4-.6-1.1-1-2-1-1.1 0-2 .6-2 1.5s.9 1.3 2 1.5 2 .6 2 1.5-.9 1.5-2 1.5c-.9 0-1.6-.4-2-1M12 9.5v1M12 16.5v1"/>',refresh:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>'};
+const I=(n,c='')=>`<svg class="ico ${c}" viewBox="0 0 24 24" aria-hidden="true">${P[n]||''}</svg>`;
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>(n<0?'−':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const D=s=>new Date(s+'T12:00:00');
+const fd=(s,y)=>D(s).toLocaleDateString('en-US',{month:'short',day:'numeric',...(y?{year:'numeric'}:{})});
+const fdl=s=>D(s).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+const iso=d=>d.toISOString().slice(0,10);
+const HOL=['2026-11-26','2026-12-25','2027-01-01'];
+const isBiz=s=>{const w=D(s).getDay();return w!==0&&w!==6&&!HOL.includes(s)};
+const nextBiz=(s,inc)=>{let d=D(s);if(!inc)d.setDate(d.getDate()+1);while(!isBiz(iso(d)))d.setDate(d.getDate()+1);return iso(d)};
+const addDays=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
+
+/* ---------- static program data (simulated) ---------- */
+const CUSTOMER={first:'Maria',name:'Maria Alvarez'};
+const PLAN={start:'2025-09-20',months:48,monthly:410,day:20,enrolled:24600,estEnd:'Aug 2029'};
+const DEBTS=[
+ {id:'d1',name:'Capital Card',last4:'4821',enrolled:6200,status:'resolved',amount:2150,note:'Settled for $2,150.00 · paid Aug 14, 2026'},
+ {id:'d2',name:'Northline Bank',last4:'1190',enrolled:5800,status:'approved',amount:2480,note:'Settlement approved for $2,480.00 · 2 payments of $1,240.00 (Dec 3 and Jan 4)'},
+ {id:'d3',name:'Meridian Store Card',last4:'5530',enrolled:4100,status:'negotiating',note:'We are negotiating with this creditor. We will ask you to approve any offer.'},
+ {id:'d4',name:'Atlas Personal Loan',last4:'7702',enrolled:8500,status:'waiting',note:'Negotiation starts once enough funds have built up.'}];
+const DS={resolved:['Settled','ok','check'],approved:['Settlement approved','info','check'],negotiating:['Negotiating','neutral','refresh'],waiting:['Not started','neutral','clock']};
+
+/* contribution history: 20th of each month (next business day), Sep 2025 - Oct 2026 */
+function history(){
+ const t=[];const months=['2025-09','2025-10','2025-11','2025-12','2026-01','2026-02','2026-03','2026-04','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10'];
+ months.forEach(m=>{const req=nextBiz(m+'-20',true);const done=addDays(req,5);
+  const id='c-'+m.slice(2,4)+m.slice(5);const ref='CN-'+m.slice(2,4)+m.slice(5)+'-'+(4100+Number(m.slice(5))*7);
+  if(m==='2026-06'){
+   t.push({id,kind:'contribution',title:'Monthly contribution',amount:410,date:req,status:'returned',ref,method:'chk',reason:'Not enough funds in the bank account (return code R01)',resolvedBy:'c-2606b',
+    events:[['Requested from your bank',fd(req),'done'],['Returned by your bank',fd(addDays(req,2)),'bad','Not enough funds (R01). This money was never added to your balance.'],['Made up on Jun 29','Jun 29','done']]});
+   t.push({id:'c-2606b',kind:'contribution',title:'Make-up contribution',amount:410,date:'2026-06-29',status:'completed',completed:'2026-07-06',ref:'CN-2606-9921',method:'chk',
+    events:[['Requested from your bank','Jun 29','done'],['Withdrawn from your bank','Jun 30','done'],['Added to your available balance','Jul 6','done']]});
+  } else t.push({id,kind:'contribution',title:'Monthly contribution',amount:410,date:req,status:'completed',completed:done,ref,method:'chk',
+    events:[['Requested from your bank',fd(req),'done'],['Withdrawn from your bank',fd(nextBiz(req)),'done'],['Added to your available balance',fd(done),'done']]});
+ });
+ t.push({id:'s-2608',kind:'settlement',title:'Settlement payment · Capital Card',amount:2150,date:'2026-08-14',status:'completed',completed:'2026-08-14',ref:'SP-2608-0311',debt:'d1',
+   events:[['You approved the settlement','Aug 3','done'],['Paid to Capital Card','Aug 14','done'],['Debt marked settled','Aug 21','done']]});
+ t.push({id:'f-2608',kind:'fee',title:'Program fee · Capital Card settlement',amount:612,date:'2026-08-14',status:'completed',completed:'2026-08-14',ref:'FE-2608-0311',debt:'d1',
+   events:[['Earned after Capital Card was settled','Aug 14','done']]});
+ return t;
+}
+
+/* scenarios: each changes the November contribution (and sometimes more) */
+const SCN={
+ processing:{label:'Processing',sub:'Default. November contribution in flight.',today:'2026-11-24'},
+ completed:{label:'Completed',sub:'Jumps ahead to Nov 30. Contribution cleared.',today:'2026-11-30'},
+ delayed:{label:'Delayed',sub:'No bank confirmation past the expected date.',today:'2026-11-24'},
+ failed:{label:'Couldn’t complete',sub:'Never sent: bank account needs re-verifying.',today:'2026-11-24'},
+ nsf:{label:'Returned: not enough funds',sub:'R01. Retry allowed.',today:'2026-11-24'},
+ closed:{label:'Returned: account closed',sub:'R02. Retry on this account blocked.',today:'2026-11-24'},
+ disputed:{label:'Reversed after completion',sub:'October contribution disputed (R10). Under review.',today:'2026-11-24'}
+};
+function novTx(sc){
+ const b={id:'c-2611',kind:'contribution',title:'Monthly contribution',amount:410,date:'2026-11-20',ref:'CN-2611-4177',method:'chk'};
+ const req=['Requested from your bank','Nov 20','done'];
+ switch(sc){
+  case 'processing':return {...b,status:'processing',expect:'2026-11-27',events:[req,['Withdrawn from your bank','Nov 23','done','Your bank reports the money has left your account.'],['Bank return window closes','Nov 25','cur','Banks can send a payment back for a short time after it leaves your account.'],['Added to your available balance','Expected Nov 27','todo','Estimate. Nov 26 is a bank holiday.']]};
+  case 'completed':return {...b,status:'completed',completed:'2026-11-27',events:[req,['Withdrawn from your bank','Nov 23','done'],['Bank return window closed','Nov 25','done'],['Added to your available balance','Nov 27','done']]};
+  case 'delayed':return {...b,status:'delayed',expect:'2026-11-23',events:[req,['Waiting for confirmation from your bank','Expected by Nov 23','warn','We haven’t heard back yet. This is usually a timing delay between banks.'],['Added to your available balance','Not yet','todo']]};
+  case 'failed':return {...b,status:'failed',reason:'We couldn’t verify the bank account on file, so the request was not sent.',events:[['Scheduled','Nov 13','done'],['Couldn’t send to your bank','Nov 20','bad','No money left your account.']]};
+  case 'nsf':return {...b,status:'returned',code:'R01',retry:true,reason:'Your bank returned it because there weren’t enough funds in the account (return code R01).',events:[req,['Withdrawn from your bank','Nov 23','done'],['Returned by your bank','Nov 24','bad','The money went back to your bank account. It was never added to your program balance.']]};
+  case 'closed':return {...b,status:'returned',code:'R02',retry:false,reason:'Your bank returned it because the account has been closed (return code R02).',events:[req,['Returned by your bank','Nov 23','bad','No money was taken. We can’t use this bank account again.']]};
+  case 'disputed':return {...b,status:'processing',expect:'2026-11-27',events:[req,['Withdrawn from your bank','Nov 23','done'],['Bank return window closes','Nov 25','cur'],['Added to your available balance','Expected Nov 27','todo','Estimate.']]};
+ }
+}
+
+/* ---------- state ---------- */
+const S={sc:'processing',netFail:false,extra:[],methods:[{id:'chk',label:'Checking',bank:'Harbor Federal Credit Union',last4:'6642',state:'verified',primary:true}],
+ resolved:{},cases:[],flow:null,filter:'all',seq:1,verified:false,lastKey:null};
+const today=()=>SCN[S.sc].today;
+
+function txs(){
+ let t=history();
+ if(S.sc==='disputed'){const o=t.find(x=>x.id==='c-2610');o.status='reversed';o.reason='Your bank reversed this payment after it had been added to your balance. The bank reported it as not authorized (return code R10).';
+  o.events=[...o.events,['Reversed by your bank','Nov 23','rev','$410.00 was taken back out of your program account.']];
+  t.push({id:'a-2611',kind:'adjustment',title:'Reversal · October contribution',amount:410,date:'2026-11-23',status:'posted',completed:'2026-11-23',ref:'AJ-2611-0007',of:'c-2610',
+   events:[['Reversal received from your bank','Nov 23','done'],['Removed from your available balance','Nov 23','done']]});}
+ t.push(novTx(S.sc));
+ t=t.concat(S.extra);
+ return t;
+}
+function methodOf(id){return S.methods.find(m=>m.id===id)||S.methods[0]}
+function methods(){return S.methods.map(m=>m.id==='chk'&&S.sc==='disputed'?{...m,state:'paused'}:m.id==='chk'&&S.sc==='closed'?{...m,state:'closed'}:m.id==='chk'&&S.sc==='failed'&&!S.verified?{...m,state:'reverify'}:m)}
+function upcoming(){
+ const u=[{id:'u-s1',kind:'settlement',title:'Settlement payment · Northline Bank',amount:1240,date:'2026-12-03',status:'reserved',debt:'d2',note:'Set aside from your balance'},
+  {id:'u-c1',kind:'contribution',title:'Monthly contribution',amount:410,date:'2026-12-21',status:S.sc==='disputed'?'onhold':'scheduled',method:'chk'},
+  {id:'u-s2',kind:'settlement',title:'Settlement payment · Northline Bank',amount:1240,date:'2027-01-04',status:'planned',debt:'d2',note:'Covered by your upcoming contributions'}];
+ return u;
+}
+
+/* ledger: only posted (completed) entries move the account balance */
+function bal(){
+ const t=txs();let account=0,contributed=0,paid=0,fees=0,pending=0,adj=0;
+ t.forEach(x=>{
+  if(x.kind==='contribution'){if(x.status==='completed'||x.status==='reversed'){account+=x.amount;contributed+=x.amount}
+   if(['processing','delayed','submitted','scheduled-today'].includes(x.status))pending+=x.amount}
+  if(x.kind==='settlement'&&x.status==='completed'){account-=x.amount;paid+=x.amount}
+  if(x.kind==='fee'&&x.status==='completed'){account-=x.amount;fees+=x.amount}
+  if(x.kind==='adjustment'&&x.status==='posted'){account-=x.amount;adj+=x.amount;contributed-=x.amount}
+ });
+ const reserved=1240;
+ return {account,contributed,paid,fees,pending,reserved,available:account-reserved,adj};
+}
+
+/* ---------- status vocabulary (customer-facing) ---------- */
+const ST={scheduled:['Scheduled','neutral','calendar'],submitted:['Requested','info','clock'],processing:['Processing','info','clock'],delayed:['Taking longer','warn','hourglass'],
+ completed:['Completed','ok','check'],failed:['Couldn’t complete','bad','x'],returned:['Returned','bad','undo'],reversed:['Reversed','review','shield'],
+ reserved:['Funds reserved','neutral','lock'],onhold:['On hold','warn','hourglass'],planned:['Planned','neutral','calendar'],resolved:['Resolved','neutral','check'],posted:['Posted','neutral','check']};
+const chip=s=>{const [l,t,i]=ST[s]||[s,'neutral','info'];return `<span class="chip t-${t}">${I(i)}${l}</span>`};
+const kindIcon={contribution:'in',settlement:'out',fee:'fee',adjustment:'undo'};
+const sign=x=>x.kind==='contribution'?'+':'−';
+
+/* five questions for every financial state */
+function explain(x){
+ const m=methodOf(x.method||'chk');const acct=`${m.label} ••${m.last4}`;const a=money(x.amount);
+ if(x.kind==='contribution'){
+  if(x.status==='completed')return {w:`Your ${a} contribution from ${acct} cleared.`,m:'The money is in your program account and your bank can no longer send it back for routine reasons.',$:`Added ${a} to your available balance on ${fd(x.completed)}.`,n:'Nothing. It counts toward your plan.',a:'No action needed.'};
+  if(x.status==='processing'||x.status==='submitted')return {w:`We asked your bank for ${a} from ${acct} on ${fd(x.date)}.`,m:'Your bank may already show this money as withdrawn. Banks can still send a payment back for a short time, so we wait until that window closes.',$:`Not added to your available balance yet. It shows as pending.`,n:x.expect?`We expect it to be added by ${fd(x.expect)}. This is an estimate and bank holidays can push it back.`:'We will update this as soon as your bank confirms it.',a:'No action needed. Please don’t make this contribution again, or you could be charged twice.'};
+  if(x.status==='scheduled')return {w:`A ${a} contribution is scheduled for ${fd(x.date)}.`,m:'Nothing has been taken yet.',$:'No change until your bank confirms it.',n:`We will request it from ${acct} on ${fd(x.date)}.`,a:'No action needed. You can cancel until 5 PM ET the business day before.'};
+  if(x.status==='delayed')return {w:`We asked your bank for ${a} on ${fd(x.date)}, but haven’t had a confirmation yet.`,m:'This is usually a timing delay between banks. It doesn’t mean the payment failed.',$:'Not added to your available balance. It stays pending until we hear back.',n:'We are checking with our payment partner. If it isn’t resolved by Nov 27, a payments specialist will contact you.',a:'No action needed. Please don’t send it again yet, or you could be charged twice.'};
+  if(x.status==='failed')return {w:`We couldn’t send your ${a} contribution to your bank.`,m:x.reason,$:'No money left your bank account, and your program balance didn’t change.',n:'Once your bank account is verified, you can make the contribution.',a:'Action needed: re-verify your bank account, then make the contribution.'};
+  if(x.status==='returned'){const done=S.resolved[x.id]||x.resolvedBy;return {w:`Your bank sent back your ${a} contribution from ${fd(x.date)}.`,m:x.reason,$:'Your available balance didn’t change. We never count money as available until it clears.',n:done?'This was made up with a later contribution.':(x.retry?'You can make this contribution again from the same account or a different one.':'We can’t use this account again. Add a new bank account to keep your plan on track.'),a:done?'No action needed.':(x.retry?'Action needed: make up this contribution when funds are available.':'Action needed: add a new bank account, then make up this contribution.')}}
+  if(x.status==='reversed')return {w:`Your bank reversed your ${a} October contribution on Nov 23, after it had cleared.`,m:x.reason,$:`${a} was taken back out of your program account. Your available balance went down by ${a}.`,n:'A specialist needs to confirm with you what happened. Your December contribution is on hold until then, so nothing else is taken without your say.',a:'Action needed: talk to us so we can confirm the details.'};
+ }
+ if(x.kind==='settlement'){if(x.status==='completed')return {w:`${a} was paid to ${x.title.split('· ')[1]} from your program account.`,m:'This is the settlement you approved.',$:`Paid from money that was set aside for it. It didn’t touch your available balance.`,n:'The creditor confirms the debt is settled.',a:'No action needed.'};
+  return {w:`${a} is set aside for your approved Northline Bank settlement.`,m:'This money is in your program account but is committed to the settlement you approved.',$:'Not part of your available balance.',n:`It will be paid to Northline Bank on ${fd(x.date)}.`,a:'No action needed.'}}
+ if(x.kind==='fee')return {w:`A ${a} program fee was charged after Capital Card was settled.`,m:'Fees are charged only after a debt is settled, as set out in your program agreement.',$:`Paid from your program account on ${fd(x.date)}.`,n:'Nothing.',a:'No action needed.'};
+ if(x.kind==='adjustment')return {w:`${a} was removed from your program account.`,m:'This reverses your October contribution, which your bank sent back.',$:`Your available balance went down by ${a}.`,n:'A specialist will review it with you.',a:'Talk to us if you haven’t already.'};
+}
+
+/* ---------- alert (one most-important action) ---------- */
+function alertFor(){
+ const n=txs().find(x=>x.id==='c-2611');if(S.resolved['c-2611'])return S.resolved['c-2611']==='case'?null:`<div class="alert ok" role="status">${I('check')}<div><h3>Your November contribution has been made up</h3><p>Your new contribution is processing. We’ll add it to your available balance once it clears.</p><div class="acts"><a class="btn sec" href="#tx-${S.resolved['c-2611']}">Track it</a></div></div></div>`;
+ const A=(tone,ic,h,p,acts)=>`<section class="alert ${tone}" aria-labelledby="alh">${I(ic)}<div><h3 id="alh">${h}</h3><p>${p}</p><div class="acts">${acts}</div></div></section>`;
+ switch(S.sc){
+  case 'delayed':return A('warn','hourglass','Your November contribution is taking longer than usual','We haven’t had confirmation from your bank yet. No action needed, and please don’t send it again.','<a class="btn sec" href="#tx-c-2611">See details</a>');
+  case 'failed':return A('bad','alert','We couldn’t send your November contribution','Your bank account needs to be re-verified. No money was taken.','<a class="btn pri" href="#fix-c-2611">Fix this</a><a class="btn sec" href="#tx-c-2611">Details</a>');
+  case 'nsf':return A('bad','undo','Your November contribution was returned','Your bank sent back $410.00 because there weren’t enough funds. Your plan needs this contribution to stay on track.','<a class="btn pri" href="#fix-c-2611">Make it up</a><a class="btn sec" href="#tx-c-2611">Details</a>');
+  case 'closed':return A('bad','undo','Your bank account on file was closed','Your November contribution of $410.00 was returned. Add a new bank account to keep your plan on track.','<a class="btn pri" href="#fix-c-2611">Update bank account</a><a class="btn sec" href="#tx-c-2611">Details</a>');
+  case 'disputed':return S.cases.length?A('review','shield','We’re reviewing a reversed contribution','Your request '+S.cases[0].ref+' is with a specialist. Your December contribution stays on hold until it’s resolved.','<a class="btn sec" href="#help">View request</a>'):A('review','shield','Your bank reversed your October contribution','$410.00 was taken back out of your program account. Please talk to us so we can confirm what happened.','<a class="btn pri" href="#fix-c-2610">Review and talk to us</a><a class="btn sec" href="#tx-c-2610">Details</a>');
+ }
+ return '';
+}
+
+/* ---------- views ---------- */
+const NAV=[['home','Dashboard','home'],['plan','My plan','map'],['payments','Contributions','wallet'],['activity','Activity','list'],['documents','Documents','file'],['help','Support','headset']];
+const TABS=[['home','Home','home'],['plan','My plan','map'],['payments','Pay','wallet'],['activity','Activity','list'],['help','Support','headset']];
+function navHtml(cur,list=NAV){return list.map(([h,l,i])=>`<a href="#${h}" ${cur===h?'aria-current="page"':''}>${I(i)}<span>${l}</span></a>`).join('')}
+
+function row(x){
+ const sub=x.kind==='contribution'?`${fd(x.date)} · ${methodOf(x.method||'chk').label} ••${methodOf(x.method||'chk').last4}`:`${fd(x.date)}${x.note?' · '+x.note:''}`;
+ const cls=x.status==='returned'||x.status==='failed'?'x':'';
+ const href=x.id.startsWith('u-')?(x.kind==='settlement'?'#plan':'#payments'):'#tx-'+x.id;
+ return `<li><a class="row" href="${href}" style="text-decoration:none;color:inherit"><span class="av">${I(kindIcon[x.kind])}</span><span><span class="t">${esc(x.title)}</span><span class="s">${sub}</span></span><span class="r"><span class="amt num ${cls}">${sign(x)}${money(x.amount)}</span>${chip(S.resolved[x.id]&&x.status==='returned'?'resolved':x.status)}</span></a></li>`;
+}
+
+function balanceCard(b,compact){
+ const tot=b.account+b.pending;const pct=v=>(v/tot*100).toFixed(2)+'%';
+ return `<section class="card" aria-labelledby="balh">
+  <div class="lbl" id="balh">Available balance <button class="tip" aria-label="What is available balance?" data-dlg="available">${I('info','s')}</button></div>
+  <div class="big num">${money(b.available)}</div>
+  <p class="mut sm" style="margin:0">Cleared money in your program account that isn’t set aside for an approved settlement.</p>
+  <div class="bar" role="img" aria-label="Available ${money(b.available)}, reserved ${money(b.reserved)}, pending ${money(b.pending)}">
+   <span class="b-av" style="width:${pct(b.available)}"></span><span class="b-rs" style="width:${pct(b.reserved)}"></span>${b.pending?`<span class="b-pd" style="width:${pct(b.pending)}"></span>`:''}</div>
+  <div class="legend">
+   <div class="lg"><span class="sw b-av"></span><span>Available<small>Ready to fund your next settlements</small></span><span class="n num">${money(b.available)}</span></div>
+   <div class="lg"><span class="sw b-rs"></span><span>Reserved<small>Set aside for Northline Bank · paid Dec 3</small></span><span class="n num">${money(b.reserved)}</span></div>
+   <div class="lg"><span class="sw" style="background:var(--surf)"></span><span><b style="font-weight:600">Program account balance</b><small>Available + reserved</small></span><span class="n num">${money(b.account)}</span></div>
+   ${b.pending?`<div class="lg"><span class="sw b-pd" style="border-radius:3px"></span><span>Pending · not in your balance yet<small>Contributions still clearing with your bank</small></span><span class="n num" style="color:var(--info)">+${money(b.pending)}</span></div>`:''}
+  </div></section>`;
+}
+
+const MONO={d1:'#2f5fc4',d2:'#1d7a44',d3:'#a85a17',d4:'#5b4a8a'};
+const mono=d=>`<span class="mono" style="background:${MONO[d.id]}" aria-hidden="true">${d.name.split(' ').map(w=>w[0]).slice(0,2).join('')}</span>`;
+function topbar(title,sub){const n=notifs();const unread=n.filter(x=>x.u).length;
+ return `<div class="mhead"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="#fff" aria-hidden="true"><path d="M12 2l2.9 6.9 7.1.7-5.4 4.7 1.6 7.7-6.2-3.7-6.2 3.7 1.6-7.7L2 9.6l7.1-.7z"/></svg></span>North Star</div><div class="tb"><div>${title}${sub}</div><div class="tb-r"><button class="bell" data-act="notifs" aria-label="Notifications${unread?', '+unread+' new':''}">${I('bell')}${unread?'<span class="bdot"></span>':''}</button><span class="avatar" aria-label="Signed in as ${CUSTOMER.name}">${CUSTOMER.first[0]}</span></div></div>`}
+function notifs(){const L=[];const al={delayed:['hourglass','Your November contribution is taking longer than usual','#tx-c-2611'],failed:['alert','We couldn’t send your November contribution','#fix-c-2611'],nsf:['undo','Your November contribution was returned','#fix-c-2611'],closed:['undo','Your bank account on file was closed','#fix-c-2611'],disputed:['shield','Your bank reversed your October contribution','#fix-c-2610']}[S.sc];
+ if(S.resolved['c-2611'])L.push({i:'check',t:'Your make-up contribution is processing',h:'#tx-'+S.resolved['c-2611'],d:'Just now',u:1});
+ else if(al)L.push({i:al[0],t:al[1],h:al[2],d:fd(today()),u:1});
+ if(S.sc==='completed')L.push({i:'check',t:'Your November contribution cleared. +$410.00 available',h:'#tx-c-2611',d:'Nov 27',u:1});
+ L.push({i:'lock',t:'$1,240.00 is set aside for your Northline Bank payment on Dec 3',h:'#plan',d:'Nov 3',u:0});
+ L.push({i:'check',t:'Your October contribution cleared',h:'#tx-c-2610',d:'Oct 27',u:0});return L}
+function home(){
+ const b=bal();const t=txs().filter(x=>!x.id.startsWith('u-')).sort((a,c)=>c.date.localeCompare(a.date)).slice(0,4);
+ const up=upcoming();const nextC=up.find(x=>x.kind==='contribution');
+ const res=DEBTS.filter(d=>d.status==='resolved').reduce((s,d)=>s+d.enrolled,0),app=DEBTS.filter(d=>d.status==='approved').reduce((s,d)=>s+d.enrolled,0);
+ const pct=Math.round((res+app)/PLAN.enrolled*100);
+ const setl=DEBTS.filter(d=>d.amount).reduce((s,d)=>s+d.amount,0),saved=res+app-setl;
+ const h=new Date().getHours();
+ const steps=[['Enrolled','Sep 2025','done'],['First settlement','Aug 2026','done'],['Half your debt resolved',pct+'% so far','cur'],['All debts settled','Est. 2029','todo'],['Program complete','Est. '+PLAN.estEnd,'todo']];
+ return topbar(`<h1 tabindex="-1">Good ${h<12?'morning':h<18?'afternoon':'evening'}, ${CUSTOMER.first}</h1>`,`<p class="mut" style="margin:0">Here’s where you stand on ${fdl(today())}. <span class="fresh" style="display:inline-flex">${I('refresh','s')} Updated 9:41 AM ET</span></p>`)+`
+ ${alertFor()}
+ <div class="grid g2b">
+  <section class="card hero" aria-labelledby="balh">
+   <div class="hero-top"><span class="icirc g">${I('bag')}</span><div style="flex:1">
+    <div class="lbl" id="balh">Available balance <button class="tip" aria-label="What is available balance?" data-dlg="available">${I('info','s')}</button></div>
+    <div class="hrow"><span class="big num">${money(b.available)}</span><span class="pill ok">${I('check','s')}Cleared</span></div>
+    <p class="mut sm" style="margin:0">Cleared money in your program account that isn’t set aside for an approved settlement.</p>
+    <div class="bar" role="img" aria-label="Available ${money(b.available)}, reserved ${money(b.reserved)}, pending ${money(b.pending)}">${(()=>{const tot=b.account+b.pending,p=v=>(v/tot*100).toFixed(2)+'%';return `<span class="b-av" style="width:${p(b.available)}"></span><span class="b-rs" style="width:${p(b.reserved)}"></span>${b.pending?`<span class="b-pd" style="width:${p(b.pending)}"></span>`:''}`})()}</div>
+   </div></div>
+   <div class="stats">
+    <div class="stat"><span><i class="sw b-av"></i>Available</span><b class="num">${money(b.available)}</b><small>Funds your next settlements</small></div>
+    <div class="stat"><span><i class="sw b-rs"></i>Reserved</span><b class="num">${money(b.reserved)}</b><small>Northline Bank · Dec 3</small></div>
+    <div class="stat"><span><i class="sw b-pd" style="border-radius:3px"></i>Pending</span><b class="num" style="color:${b.pending?'var(--info)':'var(--mut)'}">${b.pending?'+'+money(b.pending):money(0)}</b><small>Not in your balance yet</small></div>
+    <div class="stat"><span>Total contributed</span><b class="num">${money(b.contributed)}</b><small>Cleared, since Sep 2025</small></div>
+   </div>
+   <div class="acct"><span>Program account balance (available + reserved)</span><b class="num">${money(b.account)}</b></div>
+  </section>
+  <section class="card nextc"><div class="top2"><span class="icirc n">${I('calendar')}</span><div><h2 style="margin:0 0 4px">Next contribution</h2>
+    <div class="amtbig num">${money(nextC.amount)}</div>
+    <p class="mut" style="margin:2px 0 8px">${nextC.status==='onhold'?'On hold while we review a reversed payment':`${fdl(nextC.date)} · Checking ••6642`}</p>${chip(nextC.status)}</div></div>
+    <a class="btn pri full" href="#contribute">Make a contribution ${I('chev','s')}</a>
+    <p class="xs mut" style="margin:12px 0 0">Your monthly ${money(PLAN.monthly)} is collected automatically on the 20th. Extra contributions help fund settlements sooner.</p></section>
+ </div>
+ <div class="grid g2b" style="margin-top:16px">
+  <section class="card"><div class="ch">${I('target')}<h2>Program progress</h2></div>
+   <div class="pctrow"><span><b class="num">${money(res+app)}</b> of ${money(PLAN.enrolled)} enrolled debt settled or approved</span><b>${pct}%</b></div>
+   <div class="prog" role="img" aria-label="${pct}% of enrolled debt settled or approved"><span style="width:${res/PLAN.enrolled*100}%"></span><span style="width:${app/PLAN.enrolled*100}%"></span></div>
+   <ol class="stepper">${steps.map(([l,d,s])=>`<li class="${s}"><span class="sdot">${s==='done'?I('check'):''}</span><b>${l}</b><small>${d}</small></li>`).join('')}</ol>
+   <div class="nextup"><div><span class="icirc sm g">${I('lock')}</span><p><b>${money(1240)} to Northline Bank on Dec 3</b><br><span class="mut sm">Already set aside from your balance</span></p></div><div><span class="icirc sm n">${I('refresh')}</span><p><b>Meridian Store Card is in negotiation</b><br><span class="mut sm">We\u2019ll ask you before accepting any offer</span></p></div></div></section>
+  <section class="card"><div class="ch">${I('layers')}<h2>Program summary</h2></div>
+   <dl class="sumr"><dt>Total enrolled debt</dt><dd class="num">${money(PLAN.enrolled)}</dd><dt>Settled or approved (2 debts)</dt><dd class="num">${money(res+app)}</dd><dt>Agreed to pay for those</dt><dd class="num">${money(setl)}</dd><dt>Total contributed</dt><dd class="num">${money(b.contributed)}</dd></dl>
+   <div class="hl"><span>Saved so far</span><span class="num">${money(saved)}</span></div>
+   <p class="xs mut" style="margin:8px 0 0">On settled and approved debts, before program fees. We don’t estimate savings on debts without an approved offer.</p></section>
+ </div>
+ <div class="grid g2c" style="margin-top:16px">
+  <section class="card"><div class="ch">${I('calendar')}<h2>Recent activity</h2><a class="link" href="#activity">View all ${I('chev','s')}</a></div><ul class="rows">${t.map(row).join('')}</ul></section>
+  <section class="card"><div class="ch">${I('file')}<h2>Your enrolled debts <span class="mut" style="font-weight:500">(4)</span></h2><a class="link" href="#plan">Details ${I('chev','s')}</a></div>
+   ${DEBTS.map(d=>{let [l,tn,i]=DS[d.status];if(d.status==='approved')l='Approved';return `<div class="drow">${mono(d)}<div><div class="t">${d.name}</div><div class="xs mut">••${d.last4}</div></div><span class="num dm" style="font-weight:600">${money(d.enrolled)}</span><span class="chip t-${tn}">${I(i)}${l}</span></div>`}).join('')}</section>
+ </div>`;
+}
+
+function documents(){
+ const docs=[['Program agreement','Signed Sep 12, 2025','file'],['Dedicated account disclosures','Partner Bank, N.A. · Sep 12, 2025','shield'],['Settlement letter · Capital Card','Aug 21, 2026','check'],['Settlement agreement · Northline Bank','Approved Nov 3, 2026','check'],['Monthly statement · October 2026','Nov 2, 2026','list'],['Monthly statement · September 2026','Oct 2, 2026','list']];
+ return topbar(`<h1 tabindex="-1">Documents</h1>`,`<p class="mut" style="margin:0">Your agreements, settlement letters and monthly statements.</p>`)+`
+ <section class="card">${docs.map(([t,d,i])=>`<div class="docrow"><span class="icirc sm g">${I(i)}</span><div><b>${t}</b><div class="xs mut">${d}</div></div><button class="btn sec" style="min-height:40px" data-doc="${t}">View</button></div>`).join('')}</section>
+ <p class="xs mut" style="margin-top:12px">Documents are placeholders in this prototype.</p>`;
+}
+function plan(){
+ const b=bal();
+ const cnt=k=>DEBTS.filter(d=>d.status===k).length;
+ return topbar(`<h1 tabindex="-1">My plan</h1>`,`<p class="mut" style="margin:0">Your program, the debts in it, and where every dollar has gone. <span class="stamp" style="display:inline-flex">${I('calendar','s')} As of ${fd(today(),1)}</span></p>`)+`
+ <div class="tiles"><div class="tile tl-g"><span>Settled<small>Paid in full</small></span><b>${cnt('resolved')}</b></div><div class="tile tl-b"><span>Approved<small>Payments scheduled</small></span><b>${cnt('approved')}</b></div><div class="tile tl-o"><span>Negotiating<small>Offer in progress</small></span><b>${cnt('negotiating')}</b></div><div class="tile tl-s"><span>Not started<small>Building funds</small></span><b>${cnt('waiting')}</b></div></div>
+ <div class="grid g2"><div class="grid">
+  <section class="card"><h2>Program overview</h2><dl class="kv">
+   <dt>Enrolled debt</dt><dd class="num">${money(PLAN.enrolled)} across 4 accounts</dd>
+   <dt>Program length</dt><dd>48 months · started Sep 2025</dd>
+   <dt>You are in</dt><dd>Month 15 of 48</dd>
+   <dt>Monthly contribution</dt><dd class="num">${money(PLAN.monthly)} on the 20th</dd>
+   <dt>Estimated finish</dt><dd>${PLAN.estEnd} <span class="mut xs">(estimate)</span></dd></dl></section>
+  <section class="card"><div class="hd"><h2>Your debts</h2><span class="xs mut">Settled amounts are what you paid</span></div>
+   ${DEBTS.map(d=>{const [l,t,i]=DS[d.status];return `<div class="debt" style="grid-template-columns:38px minmax(0,1fr) auto;align-items:start">${mono(d)}<div><b>${d.name}</b> <span class="mut sm">••${d.last4}</span><div class="sm mut">${d.note}</div></div><div style="text-align:right"><div class="num" style="font-weight:600">${money(d.enrolled)}</div><span class="chip t-${t}">${I(i)}${l}</span></div></div>`}).join('')}
+  </section></div>
+  <div class="grid" style="align-content:start">
+  <section class="card"><h2>Where your money has gone</h2>
+   <div class="wf">
+    <div class="lg"><span>Total contributed (cleared)</span><span class="n num">${money(b.contributed)}</span></div>
+    <div class="lg"><span class="ind">Paid to creditors</span><span class="num">−${money(b.paid)}</span></div>
+    <div class="lg"><span class="ind">Program fees</span><span class="num">−${money(b.fees)}</span></div>
+    <div class="lg"><b>In your program account</b><b class="num">${money(b.account)}</b></div>
+    <div class="lg"><span class="ind">Reserved for Northline Bank</span><span class="num">${money(b.reserved)}</span></div>
+    <div class="lg"><span class="ind">Available</span><span class="num" style="font-weight:600;color:var(--acc)">${money(b.available)}</span></div>
+    ${b.pending?`<div class="lg"><span style="color:var(--info)">Pending, not counted above</span><span class="num" style="color:var(--info)">+${money(b.pending)}</span></div>`:''}
+   </div></section>
+  <section class="card flat"><h3>Good to know</h3>
+   <p class="sm"><b>It’s your money.</b> You own the funds in your program account. To withdraw money or leave the program, talk to us. There’s no penalty.</p>
+   <p class="sm"><b>Fees</b> are charged only after a debt is settled.</p>
+   <p class="sm" style="margin:0"><b>Pending</b> money is never shown as available. Banks can send a payment back for a short time after it leaves your account.</p></section>
+  </div></div>`;
+}
+
+function activity(){
+ const all=txs().concat(upcoming());const f=S.filter;
+ const pass=x=>f==='all'||(f==='contribution'?x.kind==='contribution':f==='settlement'?x.kind==='settlement':x.kind==='fee'||x.kind==='adjustment');
+ const up=all.filter(x=>x.id.startsWith('u-')&&pass(x)).sort((a,c)=>a.date.localeCompare(c.date));
+ const past=all.filter(x=>!x.id.startsWith('u-')&&pass(x)).sort((a,c)=>c.date.localeCompare(a.date));
+ const groups={};past.forEach(x=>{const k=D(x.date).toLocaleDateString('en-US',{month:'long',year:'numeric'});(groups[k]=groups[k]||[]).push(x)});
+ const tabs=[['all','All'],['contribution','Contributions'],['settlement','Settlement payments'],['fee','Fees and adjustments']];
+ const T=txs(),b=bal();const cl=T.filter(x=>x.kind==='contribution'&&x.status==='completed').length;const att=T.filter(x=>['failed','returned','reversed'].includes(x.status)&&!S.resolved[x.id]&&!x.resolvedBy).length;
+ return topbar(`<h1 tabindex="-1">Activity</h1>`,`<p class="mut" style="margin:0">Every payment into and out of your program account.</p>`)+`<div class="tiles"><div class="tile tl-g"><span>Contributions cleared<small>Since Sep 2025</small></span><b>${cl}</b></div><div class="tile tl-b"><span>Pending<small>Not in your balance yet</small></span><b class="num" style="font-size:22px">${money(b.pending)}</b></div><div class="tile ${att?'tl-r':'tl-s'}"><span>Needs your attention<small>${att?'See the alert':'All clear'}</small></span><b>${att}</b></div><div class="tile tl-s"><span>Paid to creditors<small>From your account</small></span><b class="num" style="font-size:22px">${money(b.paid)}</b></div></div>
+ <div class="tabs" role="group" aria-label="Filter activity">${tabs.map(([k,l])=>`<button class="tab" data-filter="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
+ <section class="card">${up.length?`<div class="grp">Upcoming</div><ul class="rows">${up.map(row).join('')}</ul>`:''}
+ ${Object.entries(groups).map(([k,v])=>`<div class="grp">${k}</div><ul class="rows">${v.map(row).join('')}</ul>`).join('')||'<p class="mut">No activity of this type yet.</p>'}</section>`;
+}
+
+function detail(id){
+ const x=txs().find(t=>t.id===id);if(!x)return notFound();
+ const e=explain(x);const m=methodOf(x.method||'chk');
+ const bad=['failed','returned','reversed'].includes(x.status)&&!S.resolved[x.id]&&!x.resolvedBy;
+ const fixable=bad||(x.status==='delayed');
+ const eff={completed:x.kind==='contribution'?`+${money(x.amount)} available`:`−${money(x.amount)} from account`,posted:`−${money(x.amount)} available`,processing:`+${money(x.amount)} pending`,submitted:`+${money(x.amount)} pending`,delayed:`+${money(x.amount)} pending`,returned:'No change',failed:'No change',reversed:`−${money(x.amount)} available`,scheduled:'No change yet'}[x.status]||'';
+ return `<a class="back" href="#activity">${I('left','s')}Activity</a>
+ <div class="grid g2"><div class="grid">
+  <section class="card"><div class="lbl">${esc(x.title)}</div>
+   <div class="amtbig num" style="margin:4px 0 8px">${sign(x)}${money(x.amount)}</div>
+   ${chip(S.resolved[x.id]&&x.status==='returned'?'resolved':x.status)}
+   <h2 style="margin-top:20px" class="sr">What this means</h2>
+   <dl class="ex" style="margin-top:18px">
+    <div><dt>What happened</dt><dd>${esc(e.w)}</dd></div>
+    <div><dt>What it means</dt><dd>${esc(e.m)}</dd></div>
+    <div><dt>Effect on your money</dt><dd>${esc(e.$)}</dd></div>
+    <div><dt>What happens next</dt><dd>${esc(e.n)}</dd></div>
+    <div class="act"><dt>Do I need to act?</dt><dd>${esc(e.a)}</dd></div></dl>
+   ${fixable?`<div class="foot-acts" style="margin-top:16px">${bad?`<a class="btn pri" href="#fix-${x.id}">${x.status==='reversed'?'Review and talk to us':x.status==='failed'?'Fix this':'Resolve this'}</a>`:''}<a class="btn sec" href="#support-${x.id}">${I('msg','s')}Talk to us</a></div>`:''}
+  </section>
+  <section class="card"><h2>Status timeline</h2><ol class="tl">${x.events.map(([t,d,s,n])=>`<li class="${s==='done'?'done':s==='cur'?'cur':s==='bad'?'bad':s==='warn'?'warn':s==='rev'?'rev':'todo'}"><span class="dot">${s==='done'?I('check'):s==='bad'?I('x'):s==='warn'?I('hourglass'):s==='rev'?I('undo'):s==='cur'?I('clock'):''}</span><b>${esc(t)}</b><small>${esc(d)}</small>${n?`<small style="margin-top:2px">${esc(n)}</small>`:''}</li>`).join('')}</ol></section>
+ </div>
+ <div class="grid" style="align-content:start"><section class="card"><h2>Details</h2><dl class="kv">
+  <dt>Type</dt><dd>${{contribution:'Contribution (ACH debit)',settlement:'Settlement payment',fee:'Program fee',adjustment:'Adjustment'}[x.kind]}</dd>
+  ${x.kind==='contribution'?`<dt>From</dt><dd>${m.label} ••${m.last4}</dd><dt>To</dt><dd>Your program account</dd>`:''}
+  <dt>${x.kind==='contribution'?'Requested':'Date'}</dt><dd>${fd(x.date,1)}</dd>
+  ${x.completed?`<dt>Completed</dt><dd>${fd(x.completed,1)}</dd>`:''}
+  ${x.code?`<dt>Bank return code</dt><dd>${x.code}</dd>`:''}
+  <dt>Balance impact</dt><dd>${eff}</dd>
+  <dt>Reference</dt><dd class="num">${x.ref}</dd></dl></section>
+  <section class="card flat"><p class="sm" style="margin:0">Quote reference <b class="num">${x.ref}</b> if you contact us. We’ll see this payment’s full history.</p></section></div></div>`;
+}
+
+function fix(id){
+ const x=txs().find(t=>t.id===id);if(!x)return notFound();
+ const e=explain(x);
+ let opts='',title='',lead='';
+ if(x.status==='returned'&&x.retry){title='Let’s make up your November contribution';lead='Your bank sent back $410.00 on Nov 24 because there weren’t enough funds. This happens, and it’s fixable.';
+  opts=`<a class="card" style="text-decoration:none;color:inherit;display:block" href="#contribute-retry"><h3>${I('refresh','s')} Make the contribution again</h3><p class="sm mut" style="margin:0">Choose a date when the money will be in your account. You can use the same bank account or another one.</p></a>
+  <a class="card" style="text-decoration:none;color:inherit;display:block" href="#support-${x.id}"><h3>${I('msg','s')} Can’t make it up right now?</h3><p class="sm mut" style="margin:0">Talk to us about adjusting your schedule. Missed contributions can delay when we negotiate your remaining debts.</p></a>`}
+ else if(x.status==='returned'){title='Add a new bank account';lead='Your bank returned your November contribution because the account ending 6642 is closed. We can’t try that account again.';
+  opts=`<a class="card" style="text-decoration:none;color:inherit;display:block" href="#addbank"><h3>${I('bank','s')} Add a new bank account</h3><p class="sm mut" style="margin:0">Then make up the $410.00 contribution. Your future contributions will come from the new account.</p></a>
+  <a class="card" style="text-decoration:none;color:inherit;display:block" href="#support-${x.id}"><h3>${I('msg','s')} Talk to us</h3><p class="sm mut" style="margin:0">If you think this is a mistake, or need help with your schedule.</p></a>`}
+ else if(x.status==='failed'){title='Re-verify your bank account';lead='We couldn’t verify Checking ••6642, so your November contribution wasn’t sent. No money was taken.';
+  opts=`<section class="card"><h3>Confirm your account details</h3><p class="sm mut">In the real product this would use the bank’s verification method (to be decided with our payment partner). Here it is simulated.</p>
+  <button class="btn pri" data-act="verify">Verify Checking ••6642</button></section>
+  <a class="card" style="text-decoration:none;color:inherit;display:block" href="#addbank"><h3>${I('bank','s')} Use a different bank account</h3></a>`}
+ else if(x.status==='reversed'){title='We need to confirm a reversed payment';lead='Your bank took back your October contribution of $410.00 on Nov 23 and reported it as not authorized. We can’t try it again until we’ve talked with you.';
+  opts=`<div class="note warn">${I('lock','s')}<p><b>Retrying is paused for this payment.</b> Under bank rules we need your confirmation before taking money from this account again. Your December contribution is on hold, so nothing else will be taken.</p></div>
+  <a class="btn pri" href="#support-${x.id}">${I('msg','s')}Talk to a payments specialist</a>`}
+ else return detail(id);
+ return `<a class="back" href="#tx-${x.id}">${I('left','s')}Payment details</a><div class="narrow"><h1 tabindex="-1">${title}</h1><p class="mut">${lead}</p>
+ <div class="note">${I('info','s')}<p><b>Your balance:</b> ${esc(e.$)}</p></div>
+ <div class="grid">${opts}</div></div>`;
+}
+
+/* contribution flow */
+function newFlow(retry){return {step:1,amount:retry?410:PLAN.monthly,custom:'',preset:retry?'410':'410',date:nextBiz(today()),method:methods().find(m=>m.state==='verified')?.id||null,auth:false,dupOk:false,retry,errors:{},busy:false,key:null}}
+function contribute(){
+ const F=S.flow;const ms=methods();
+ const steps=`<ol class="steps" aria-label="Step ${Math.min(F.step,3)} of 3">${[1,2,3].map(i=>`<li class="${i<=F.step?'on':''}"></li>`).join('')}</ol>`;
+ const head=`<a class="back" href="${F.retry?'#fix-c-2611':'#home'}">${I('left','s')}${F.retry?'Back':'Home'}</a><div class="narrow">`;
+ const ctx=F.retry?`<div class="note">${I('refresh','s')}<p>Making up your November contribution (${S.sc==='failed'?'not sent Nov 20':S.sc==='closed'?'returned Nov 23':'returned Nov 24'}, ref CN-2611-4177).</p></div>`:'';
+ if(F.step===1){const E=F.errors;const min=nextBiz(today());
+  const pre=[['410','$410','Your monthly amount'],['200','$200',''],['100','$100',''],['custom','Other','Enter an amount']];
+  return head+`<h1 tabindex="-1">Make a contribution</h1>${steps}${ctx}<form id="f1" novalidate>
+  <fieldset style="border:0;padding:0;margin:0 0 16px"><legend class="legend-t" style="margin-bottom:8px">How much?</legend><div class="opts">${pre.map(([v,l,s])=>`<div class="opt"><input type="radio" name="preset" id="p${v}" value="${v}" ${F.preset===v?'checked':''}><label for="p${v}"><b>${l}</b>${s?`<small>${s}</small>`:''}</label></div>`).join('')}</div></fieldset>
+  ${F.preset==='custom'?`<div class="field"><label for="amt">Amount</label><div class="money"><span>$</span><input class="inp num" id="amt" inputmode="decimal" autocomplete="off" value="${esc(F.custom)}" aria-describedby="amtH${E.amount?' amtE':''}" ${E.amount?'aria-invalid="true"':''}></div><span class="hint" id="amtH">Between $25 and $5,000 (prototype limits, to be confirmed)</span>${E.amount?`<span class="err" id="amtE" role="alert">${I('alert','s')}${E.amount}</span>`:''}</div>`:''}
+  <div class="field"><label for="dt">When should we request it from your bank?</label><input class="inp" type="date" id="dt" min="${min}" value="${F.date}" aria-describedby="dtH${E.date?' dtE':''}" ${E.date?'aria-invalid="true"':''}>
+  <span class="hint" id="dtH">${isBiz(F.date)?`Earliest is ${fdl(min)}. Make sure the money is in your bank account on this day.`:`That’s not a bank business day, so we’ll request it on ${fdl(nextBiz(F.date,true))}.`}</span>${E.date?`<span class="err" id="dtE" role="alert">${I('alert','s')}${E.date}</span>`:''}</div>
+  <button class="btn pri full" type="submit">Continue</button></form></div>`}
+ if(F.step===2){return head+`<h1 tabindex="-1">Which bank account?</h1>${steps}${ctx}<form id="f2" novalidate><fieldset style="border:0;padding:0;margin:0 0 12px"><legend class="sr">Bank account</legend><div class="grid" style="gap:10px">
+  ${ms.map(m=>`<div class="opt"><input type="radio" name="m" id="m${m.id}" value="${m.id}" ${F.method===m.id?'checked':''} ${m.state!=='verified'?'disabled':''}><label for="m${m.id}"><b style="font-size:15.5px">${m.label} ••${m.last4}</b><small>${m.bank} · ${m.state==='verified'?'Verified':m.state==='closed'?'Closed. Can’t be used':m.state==='paused'?'Paused while we review a reversed payment':'Needs re-verifying'}</small></label></div>`).join('')}</div></fieldset>
+  ${F.errors.method?`<p class="err" role="alert">${I('alert','s')}${F.errors.method}</p>`:''}
+  <p><a class="link" href="#addbank">${I('plus','s')}Add a bank account</a></p>
+  <div class="foot-acts"><button type="button" class="btn sec" data-act="back">Back</button><button class="btn pri" type="submit" style="flex:1">Review</button></div></form></div>`}
+ if(F.step===3){const m=methodOf(F.method);const when=nextBiz(F.date,true);
+  const dup=txs().concat(upcoming()).find(x=>x.kind==='contribution'&&x.amount===F.amount&&['processing','delayed','scheduled','submitted'].includes(x.status)&&Math.abs(D(x.date)-D(when))<=6*864e5);
+  return head+`<h1 tabindex="-1">Review your contribution</h1>${steps}${ctx}
+  <section class="card"><dl class="kv"><dt>Amount</dt><dd class="num" style="font-size:20px;font-weight:700">${money(F.amount)}</dd><dt>From</dt><dd>${m.label} ••${m.last4}</dd><dt>To</dt><dd>Your program account</dd><dt>Requested from your bank</dt><dd>${fd(when,1)}</dd></dl></section>
+  <div class="note" style="margin-top:16px">${I('clock','s')}<p><b>What to expect:</b> it will show as <b>Processing</b> while your bank sends it. We add it to your available balance only once your bank’s return window closes, usually a few business days (estimate).</p></div>
+  ${dup?`<div class="note warn" role="alert">${I('alert','s')}<p><b>You already have a ${money(dup.amount)} contribution ${dup.status==='scheduled'?'scheduled for':'in progress from'} ${fd(dup.date)}.</b> ${dup.status==='scheduled'?'This would be in addition to it.':'It hasn’t finished yet. Sending another could take the money twice.'}<label class="check" style="margin-top:10px;background:transparent;border-color:currentColor"><input type="checkbox" id="dupOk" ${F.dupOk?'checked':''}><span>Yes, I want to make an additional contribution</span></label></p></div>`:''}
+  <label class="check" for="auth"><input type="checkbox" id="auth" ${F.auth?'checked':''}><span class="sm">I authorize a one-time debit of <b>${money(F.amount)}</b> from ${m.label} ••${m.last4} on ${fd(when,1)}. I can cancel until 5 PM ET the business day before.</span></label>
+  ${F.errors.auth?`<p class="err" role="alert" style="margin-top:8px">${I('alert','s')}${F.errors.auth}</p>`:''}
+  <div class="foot-acts" style="margin-top:16px"><button type="button" class="btn sec" data-act="back" ${F.busy?'disabled':''}>Back</button><button class="btn pri" style="flex:1" data-act="submit" ${F.busy?'disabled aria-busy="true"':''}>${F.busy?'<span class="spin" aria-hidden="true"></span>Submitting…':`Confirm ${money(F.amount)}`}</button></div>
+  ${F.busy==='checking'?`<div class="note" role="status" style="margin-top:16px">${I('refresh','s')}<p><b>The connection dropped. We’re checking whether your contribution went through</b> before doing anything else, so you won’t be charged twice.</p></div>`:''}</div>`}
+ if(F.step===4){const x=txs().find(t=>t.id===F.created);const sched=x.status==='scheduled';
+  return `<div class="narrow" style="padding-top:20px"><div class="okmark info">${I(sched?'calendar':'clock')}</div><h1 tabindex="-1">${sched?'Contribution scheduled':'Contribution requested'}</h1>
+  <p class="mut">${money(x.amount)} from ${methodOf(x.method).label} ••${methodOf(x.method).last4} on ${fd(x.date,1)}. Reference <b class="num">${x.ref}</b>.</p>
+  ${F.recovered?`<div class="note">${I('info','s')}<p>Your connection dropped while you submitted, but we confirmed the contribution was received once. You weren’t charged twice.</p></div>`:''}
+  <dl class="ex" style="margin:18px 0"><div><dt>Effect on your money</dt><dd>Shows as pending. <b>Not available yet.</b> We add it once it clears.</dd></div><div><dt>What happens next</dt><dd>${sched?`We request it from your bank on ${fd(x.date)}.`:'Your bank sends the money over the next business day or two.'} We’ll notify you when it clears, or if anything goes wrong.</dd></div><div class="act"><dt>Do I need to act?</dt><dd>No. Please don’t submit it again.</dd></div></dl>
+  <div class="foot-acts"><a class="btn pri" href="#tx-${x.id}">Track this contribution</a><a class="btn sec" href="#home">Back to home</a></div></div>`}
+}
+
+function payments(){
+ const ms=methods();const up=upcoming().filter(x=>x.kind==='contribution');
+ return topbar(`<h1 tabindex="-1">Contributions</h1>`,`<p class="mut" style="margin:0 0 12px">Your contribution schedule and bank accounts.</p><a class="btn pri" href="#contribute">${I('plus')}Make a contribution</a>`)+`
+ <div class="grid g2"><section class="card"><h2>Contribution schedule</h2><dl class="kv"><dt>Amount</dt><dd class="num">${money(PLAN.monthly)}</dd><dt>Frequency</dt><dd>Monthly, on the 20th</dd><dt>If the 20th isn’t a business day</dt><dd>Next business day</dd><dt>From</dt><dd>Checking ••6642</dd></dl>
+ <div class="sep" style="margin:14px 0"></div><h3>Upcoming</h3><ul class="rows">${up.map(row).join('')}</ul>
+ <p class="xs mut" style="margin-top:10px">Changing your monthly amount or date affects your plan, so a specialist reviews it with you. <a href="#support">Request a change</a>.</p></section>
+ <section class="card"><div class="hd"><h2>Bank accounts</h2><a class="link" href="#addbank">${I('plus','s')}Add</a></div>
+ ${ms.map(m=>`<div class="debt"><div><b>${m.label} ••${m.last4}</b><div class="sm mut">${m.bank}${m.primary?' · Used for contributions':''}</div></div><div>${m.state==='verified'?chip('completed').replace('Completed','Verified'):m.state==='closed'?'<span class="chip t-bad">'+I('x')+'Closed</span>':m.state==='paused'?'<span class="chip t-review">'+I('shield')+'Paused</span>':'<span class="chip t-warn">'+I('alert')+'Re-verify</span>'}</div></div>`).join('')}
+ </section></div>`;
+}
+
+function addbank(){
+ const A=S.bankForm||{holder:CUSTOMER.name,routing:'',acct:'',acct2:'',type:'checking',errors:{}};S.bankForm=A;const E=A.errors;
+ const fld=(id,l,v,h,extra='')=>`<div class="field"><label for="${id}">${l}</label><input class="inp num" id="${id}" value="${esc(v)}" ${extra} ${E[id]?'aria-invalid="true"':''} aria-describedby="${id}H${E[id]?' '+id+'E':''}"><span class="hint" id="${id}H">${h}</span>${E[id]?`<span class="err" id="${id}E" role="alert">${I('alert','s')}${E[id]}</span>`:''}</div>`;
+ return `<a class="back" href="${S.flow?'#contribute':'#payments'}">${I('left','s')}Back</a><div class="narrow"><h1 tabindex="-1">Add a bank account</h1><p class="mut">The account must be in your name. We’ll use it for your contributions.</p>
+ <form id="fb" novalidate>${fld('holder','Account holder',A.holder,'As it appears on your bank statement','autocomplete="name"')}
+ <fieldset style="border:0;padding:0;margin:0 0 16px"><legend class="legend-t" style="margin-bottom:8px">Account type</legend><div class="opts"><div class="opt"><input type="radio" name="ty" id="tyc" value="checking" ${A.type==='checking'?'checked':''}><label for="tyc"><b style="font-size:15px">Checking</b></label></div><div class="opt"><input type="radio" name="ty" id="tys" value="savings" ${A.type==='savings'?'checked':''}><label for="tys"><b style="font-size:15px">Savings</b></label></div></div></fieldset>
+ ${fld('routing','Routing number',A.routing,'9 digits. For this demo try 011000015','inputmode="numeric" maxlength="9" autocomplete="off"')}
+ ${fld('acct','Account number',A.acct,'4 to 17 digits','inputmode="numeric" maxlength="17" autocomplete="off"')}
+ ${fld('acct2','Confirm account number',A.acct2,'Enter it again to avoid typos','inputmode="numeric" maxlength="17" autocomplete="off"')}
+ <div class="note">${I('shield','s')}<p>Verification is simulated here. In production we’d verify with the bank (method to be decided with our payment partner) before using the account.</p></div>
+ <button class="btn pri full" type="submit">Add and verify account</button></form></div>`;
+}
+
+function support(ctxId){
+ const x=ctxId&&txs().find(t=>t.id===ctxId);const F=S.sup||(S.sup={topic:x?'payment':'general',method:'callback',time:'morning',note:'',sent:null});
+ if(F.sent){const c=F.sent;return `<div class="narrow" style="padding-top:20px"><div class="okmark">${I('check')}</div><h1 tabindex="-1">We’ve got your request</h1><p class="mut">Reference <b class="num">${c.ref}</b>. ${c.method==='callback'?`A payments specialist will call you ${c.time==='morning'?'between 9 AM and 12 PM ET':'between 12 PM and 5 PM ET'}, within 1 business day (proposed service level).`:'A payments specialist will reply in your secure messages within 1 business day (proposed service level).'}</p>
+  <section class="card"><h2>Request status</h2><ol class="tl"><li class="done"><span class="dot">${I('check')}</span><b>Received</b><small>${fd(today())}, 9:52 AM ET</small></li><li class="cur"><span class="dot">${I('clock')}</span><b>With a payments specialist</b><small>They can see ${c.tx?'payment '+c.tx+' and its full history':'your account'}. You won’t need to explain it again.</small></li><li class="todo"><span class="dot"></span><b>Resolved</b><small>We’ll confirm what changed, in writing</small></li></ol></section>
+  <div class="foot-acts" style="margin-top:16px"><a class="btn pri" href="#home">Back to home</a><a class="btn sec" href="#help">All requests</a></div></div>`}
+ const topics=[['payment','A payment problem'],['schedule','Change my contribution schedule'],['plan','A question about my plan'],['withdraw','Withdraw money or leave the program'],['general','Something else']];
+ return `<a class="back" href="${x?'#tx-'+x.id:'#help'}">${I('left','s')}Back</a><div class="narrow"><h1 tabindex="-1">Talk to a payments specialist</h1><p class="mut">Tell us how to reach you. We’ll attach the payment details so you don’t have to explain them again.</p>
+ ${x?`<section class="card flat" style="margin-bottom:16px"><div class="lbl">Attached to your request</div><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px"><b>${esc(x.title)} · ${fd(x.date)}</b><span class="num" style="font-weight:600">${money(x.amount)}</span></div><div style="margin:8px 0">${chip(x.status)}</div><p class="sm mut" style="margin:0">${esc(x.reason||explain(x).w)} Ref ${x.ref}.</p></section>`:''}
+ <form id="fs" novalidate><div class="field"><label for="topic">What do you need help with?</label><select class="inp" id="topic">${topics.map(([v,l])=>`<option value="${v}" ${F.topic===v?'selected':''}>${l}</option>`).join('')}</select></div>
+ <fieldset style="border:0;padding:0;margin:0 0 16px"><legend class="legend-t" style="margin-bottom:8px">How should we contact you?</legend><div class="opts">
+ <div class="opt"><input type="radio" name="cm" id="cmc" value="callback" ${F.method==='callback'?'checked':''}><label for="cmc"><b style="font-size:15px">${I('phone','s')} Call me back</b><small>(555) 010-2234 on file</small></label></div>
+ <div class="opt"><input type="radio" name="cm" id="cmm" value="message" ${F.method==='message'?'checked':''}><label for="cmm"><b style="font-size:15px">${I('msg','s')} Secure message</b><small>Reply in this app</small></label></div></div></fieldset>
+ ${F.method==='callback'?`<div class="field"><label for="tm">Best time</label><select class="inp" id="tm"><option value="morning" ${F.time==='morning'?'selected':''}>Morning, 9 AM to 12 PM ET</option><option value="afternoon" ${F.time==='afternoon'?'selected':''}>Afternoon, 12 PM to 5 PM ET</option></select></div>`:''}
+ <div class="field"><label for="note">Anything else we should know? <span class="mut">(optional)</span></label><textarea class="inp" id="note" rows="3">${esc(F.note)}</textarea></div>
+ <button class="btn pri full" type="submit">Send request</button>
+ <p class="sm mut" style="margin-top:14px">Prefer to call? 1-800-555-0142, Monday to Friday, 8 AM to 8 PM ET.</p></form></div>`;
+}
+
+function help(){
+ const faq=[['Why is my contribution still “Processing” when my bank shows it as taken?','Banks can send a payment back for a short time after it leaves your account. We wait for that window to close before counting the money as available, so your balance is never overstated.'],
+  ['What’s the difference between available and reserved?','Both are in your program account. Reserved money is committed to a settlement you approved and will be paid to that creditor. Available money funds your next settlements.'],
+  ['What happens if a contribution is returned?','Your available balance doesn’t change, because returned money was never counted. We’ll tell you why and what you can do, such as trying again or using a different account.'],
+  ['Can I get my money back?','Yes. You own the funds in your program account. Talk to us to withdraw or leave the program.']];
+ return topbar(`<h1 tabindex="-1">Support</h1>`,`<p class="mut" style="margin:0 0 12px">Answers about your payments, and your requests with our team.</p><a class="btn pri" href="#support">${I('msg','s')}Talk to us</a>`)+`
+ <div class="grid g2"><section class="card"><h2>Common questions</h2>${faq.map(([q,a])=>`<details style="border-top:1px solid var(--line);padding:12px 0"><summary style="cursor:pointer;font-weight:600;min-height:28px">${q}</summary><p class="sm" style="margin:8px 0 0">${a}</p></details>`).join('')}</section>
+ <section class="card"><h2>Your requests</h2>${S.cases.length?`<ul class="rows">${S.cases.map(c=>`<li><div class="row" style="cursor:default"><span class="av">${I('msg')}</span><span><span class="t">${esc(c.label)}</span><span class="s">${c.ref} · opened ${fd(today())}</span></span><span class="r">${chip('processing').replace('Processing','With a specialist')}</span></div></li>`).join('')}</ul>`:`<p class="mut sm">You don’t have any open requests.</p>`}
+ <div class="sep" style="margin:12px 0"></div><p class="sm" style="margin:0">Call 1-800-555-0142<br><span class="mut">Monday to Friday, 8 AM to 8 PM ET</span></p></section></div>`;
+}
+function notFound(){return `<h1 tabindex="-1">We couldn’t find that page</h1><p><a href="#home">Go to home</a></p>`}
+
+/* ---------- dialogs, toast ---------- */
+const DLG={available:['What is “available”?','<p>Available is cleared money in your program account that isn’t set aside for a settlement you’ve approved.</p><p><b>It doesn’t include pending contributions.</b> Those are still clearing with your bank and could be returned.</p><p style="margin:0">It’s used to fund your next settlements. You own it, and you can ask to withdraw it at any time.</p>']};
+function dialog(k){const [h,b]=DLG[k];$('#layer').innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dh"><div class="card"><h2 id="dh">${h}</h2>${b}<button class="btn pri full" style="margin-top:14px" data-act="close">Got it</button></div></div>`;$('#layer [data-act=close]').focus()}
+function toast(t){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+
+/* ---------- router ---------- */
+function route(){
+ const h=(location.hash||'#home').slice(1);let v=h,html='';
+ if(h==='home'||h==='')html=home();else if(h==='plan')html=plan();else if(h==='activity')html=activity();else if(h==='payments')html=payments();else if(h==='help')html=help();else if(h==='documents')html=documents();
+ else if(h==='contribute'||h==='contribute-retry'){if(!S.flow||(S.flow.step===4&&S.flow.shown)||(h==='contribute-retry')!==!!S.flow.retry)S.flow=newFlow(h==='contribute-retry');v='payments';html=contribute();if(S.flow.step===4)S.flow.shown=true}
+ else if(h.startsWith('tx-')){v='activity';html=detail(h.slice(3))}
+ else if(h.startsWith('fix-')){v='activity';html=fix(h.slice(4))}
+ else if(h==='addbank'){v='payments';html=addbank()}
+ else if(h==='support'||h.startsWith('support-')){v='help';const id=h.slice(8)||null;if(!S.sup||S.supFor!==id){S.sup=null;S.supFor=id}html=support(id)}
+ else html=notFound();
+ $('#main').innerHTML=html;$('#nav').innerHTML=navHtml(v);$('#tabbar').innerHTML=navHtml(v,TABS);
+ bind();const h1=$('#main h1');if(h1&&S.moved)h1.focus({preventScroll:true});S.moved=true;window.scrollTo(0,0);
+}
+function rerender(){const y=window.scrollY;S.moved=false;route();window.scrollTo(0,y)}
+
+/* ---------- interactions ---------- */
+function bind(){
+ const nb=$('[data-act=notifs]');if(nb)nb.onclick=()=>{const L=notifs();$('#layer').innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="nh"><div class="card"><h2 id="nh">Notifications</h2>${L.map(x=>`<a class="notif" href="${x.h}" data-act="close"><span class="icirc sm ${x.u?'n':'g'}">${I(x.i)}</span><span><b style="font-weight:${x.u?700:500}">${x.t}</b><small class="xs mut" style="display:block">${x.d}</small></span></a>`).join('')}<button class="btn sec full" style="margin-top:12px" data-act="close">Close</button></div></div>`;$('#layer .notif')?.focus()};
+ document.querySelectorAll('[data-doc]').forEach(b=>b.onclick=()=>toast(b.dataset.doc+': placeholder document in this prototype'));
+ document.querySelectorAll('[data-dlg]').forEach(b=>b.onclick=()=>dialog(b.dataset.dlg));
+ document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{S.filter=b.dataset.filter;rerender()});
+ const F=S.flow;
+ const f1=$('#f1');if(f1){
+  f1.querySelectorAll('[name=preset]').forEach(r=>r.onchange=()=>{F.preset=r.value;F.errors={};rerender();if(r.value==='custom')$('#amt').focus()});
+  const amt=$('#amt');if(amt)amt.oninput=()=>{F.custom=amt.value};
+  $('#dt').onchange=e=>{F.date=e.target.value||F.date;F.errors.date=null;rerender()};
+  f1.onsubmit=e=>{e.preventDefault();F.errors={};
+   if(F.preset==='custom'){const s=F.custom.replace(/[$,\s]/g,'');const n=Number(s);
+    if(!s)F.errors.amount='Enter an amount.';else if(!/^\d+(\.\d{1,2})?$/.test(s)||isNaN(n))F.errors.amount='Enter a dollar amount, like 150 or 150.50.';
+    else if(n<25)F.errors.amount='The smallest contribution is $25.';else if(n>5000)F.errors.amount='The largest single contribution is $5,000. Talk to us about larger amounts.';else F.amount=n}
+   else F.amount=Number(F.preset);
+   const min=nextBiz(today());if(!F.date||F.date<min)F.errors.date=`Choose ${fd(min)} or later.`;
+   if(F.errors.amount||F.errors.date){rerender();(document.querySelector('[aria-invalid=true]')||{}).focus?.();return}
+   F.step=2;F.method=methods().find(m=>m.state==='verified')?.id||null;rerender()}}
+ const f2=$('#f2');if(f2){f2.querySelectorAll('[name=m]').forEach(r=>r.onchange=()=>{F.method=r.value});
+  f2.onsubmit=e=>{e.preventDefault();if(!F.method||methods().find(m=>m.id===F.method)?.state!=='verified'){F.errors.method='Choose a verified bank account, or add one.';rerender();return}F.errors={};F.step=3;F.auth=false;F.dupOk=false;rerender()}}
+ document.querySelectorAll('[data-act=back]').forEach(b=>b.onclick=()=>{F.step--;F.errors={};rerender()});
+ const au=$('#auth');if(au)au.onchange=()=>{F.auth=au.checked;F.errors.auth=null};
+ const du=$('#dupOk');if(du)du.onchange=()=>{F.dupOk=du.checked};
+ const sb=$('[data-act=submit]');if(sb)sb.onclick=()=>submitFlow();
+ const vf=$('[data-act=verify]');if(vf)vf.onclick=()=>{S.verified=true;toast('Checking ••6642 is verified. You can make your contribution now.');location.hash='contribute-retry'};
+ const fb=$('#fb');if(fb){fb.onsubmit=e=>{e.preventDefault();const A=S.bankForm;['holder','routing','acct','acct2'].forEach(k=>A[k]=$('#'+k).value.trim());A.type=fb.querySelector('[name=ty]:checked').value;A.errors={};
+  if(!A.holder)A.errors.holder='Enter the name on the account.';
+  if(!/^\d{9}$/.test(A.routing))A.errors.routing='Routing numbers are 9 digits.';else{const d=A.routing.split('').map(Number);if((3*(d[0]+d[3]+d[6])+7*(d[1]+d[4]+d[7])+(d[2]+d[5]+d[8]))%10)A.errors.routing='This routing number doesn’t look right. Check it against a check or your bank’s app.'}
+  if(!/^\d{4,17}$/.test(A.acct))A.errors.acct='Account numbers are 4 to 17 digits.';else if(A.acct!==A.acct2)A.errors.acct2='The account numbers don’t match.';
+  if(Object.keys(A.errors).length){rerender();document.querySelector('[aria-invalid=true]').focus();return}
+  const id='m'+(S.seq++);S.methods.forEach(m=>m.primary=false);S.methods.push({id,label:A.type==='checking'?'Checking':'Savings',bank:'Bank verified (simulated)',last4:A.acct.slice(-4),state:'verified',primary:true});S.bankForm=null;
+  toast('Bank account added and verified (simulated).');
+  if(S.sc==='closed'&&!S.resolved['c-2611']){S.flow=newFlow(true);S.flow.method=id;location.hash='contribute-retry'}else if(S.flow){S.flow.method=id;S.flow.step=2;location.hash='contribute'}else location.hash='payments'}}
+ const fs=$('#fs');if(fs){const F2=S.sup;fs.querySelectorAll('[name=cm]').forEach(r=>r.onchange=()=>{F2.method=r.value;F2.note=$('#note').value;F2.topic=$('#topic').value;rerender()});
+  fs.onsubmit=e=>{e.preventDefault();F2.topic=$('#topic').value;F2.note=$('#note').value;if($('#tm'))F2.time=$('#tm').value;
+   const ref='SR-2611-0'+(187+S.cases.length);const lab=fs.querySelector('#topic option:checked').textContent;
+   S.cases.unshift({ref,label:S.supFor?lab+' · '+S.supFor.toUpperCase():lab});F2.sent={ref,method:F2.method,time:F2.time,tx:S.supFor?txs().find(t=>t.id===S.supFor)?.ref:null};rerender()}}
+}
+
+function submitFlow(){
+ const F=S.flow;if(F.busy)return; // double-click guard
+ const when=nextBiz(F.date,true);
+ const dup=txs().concat(upcoming()).find(x=>x.kind==='contribution'&&x.amount===F.amount&&['processing','delayed','scheduled','submitted'].includes(x.status)&&Math.abs(D(x.date)-D(when))<=6*864e5);
+ if(!F.auth){F.errors.auth='Please confirm the authorization to continue.';rerender();$('#auth').focus();return}
+ if(dup&&!F.dupOk){toast('Confirm that you want an additional contribution, or go back.');$('#dupOk').focus();return}
+ F.key=F.key||'idk_'+Date.now().toString(36); // idempotency key: same key on any retry
+ F.busy=true;rerender();
+ const finish=recovered=>{
+  if(S.extra.some(x=>x.key===F.key))return; // server already has it: never create twice
+  const id='c-n'+(S.seq++);const sched=when>nextBiz(today());
+  const x={id,key:F.key,kind:'contribution',title:F.retry?'Make-up contribution':'One-time contribution',amount:F.amount,date:when,method:F.method,ref:'CN-2611-'+(5200+S.seq*13),
+   status:sched?'scheduled':'submitted',expect:addDays(when,5),events:sched?[['Scheduled',fd(today()),'done'],['Requested from your bank',fd(when),'todo'],['Added to your available balance','After it clears','todo']]:[['Submitted',fd(today()),'done'],['Requested from your bank',fd(when),'cur'],['Added to your available balance','Estimated '+fd(addDays(when,5)),'todo','Estimate.']]};
+  S.extra.push(x);if(F.retry)S.resolved['c-2611']=id;
+  F.created=id;F.recovered=recovered;F.busy=false;F.step=4;S.moved=true;route();$('#live').textContent='Contribution submitted.';
+ };
+ if(S.netFail){setTimeout(()=>{F.busy='checking';rerender();setTimeout(()=>finish(true),1800)},900);S.netFail=false;renderPanel()}
+ else setTimeout(()=>finish(false),900);
+}
+
+/* ---------- demo panel ---------- */
+function renderPanel(){
+ $('#panel').innerHTML=`<h2 style="margin:0 0 4px">Demo controls</h2><p class="sm mut" style="margin:0">Pick what happens to the November contribution. Balances, alerts and screens update from the simulated ledger.</p>
+ <div class="scen" role="radiogroup" aria-label="Payment scenario">${Object.entries(SCN).map(([k,v])=>`<label><input type="radio" name="sc" value="${k}" ${S.sc===k?'checked':''}><span><b style="font-weight:600">${v.label}</b><small>${v.sub}</small></span></label>`).join('')}</div>
+ <label class="check" style="margin-bottom:12px"><input type="checkbox" id="nf" ${S.netFail?'checked':''}><span class="sm"><b>Drop the connection on the next submit</b><br><span class="mut">Shows duplicate-safe recovery</span></span></label>
+ <button class="btn sec full" data-act="reset">Reset demo</button>`;
+ $('#panel').querySelectorAll('[name=sc]').forEach(r=>r.onchange=()=>setScenario(r.value));
+ $('#nf').onchange=e=>{S.netFail=e.target.checked};
+ $('#panel [data-act=reset]').onclick=()=>{setScenario('processing');toast('Demo reset')};
+}
+function setScenario(k){S.sc=k;S.extra=[];S.resolved={};S.cases=[];S.flow=null;S.sup=null;S.verified=false;S.bankForm=null;S.methods=[S.methods[0]];S.methods[0].primary=true;renderPanel();if(location.hash!=='#home')location.hash='home';else rerender();$('#live').textContent='Scenario: '+SCN[k].label}
+$('#demoBtn').onclick=()=>{const p=$('#panel');p.hidden=!p.hidden;$('#demoBtn').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden)p.querySelector('input:checked').focus()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#layer').innerHTML='';const p=$('#panel');if(!p.hidden){p.hidden=true;$('#demoBtn').setAttribute('aria-expanded','false');$('#demoBtn').focus()}}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-act=close]')||e.target.classList.contains('dlg'))$('#layer').innerHTML=''});
+window.addEventListener('hashchange',route);
+window.__demo={setScenario,S,bal,txs};
+$('#sidefoot').innerHTML=`<div class="hh"><span class="icirc sm" style="background:rgba(255,255,255,.1);color:#fff">${I('headset')}</span><span><b>Need help?</b><small>Talk to a payments specialist</small></span></div><a class="btn" href="#support">Talk to us</a><p>Program account at Partner Bank, N.A. (simulated)</p>`;
+renderPanel();S.moved=false;route();
+}
+</script>
+</body>
+</html>
