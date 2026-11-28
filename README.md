@@ -1,6 +1,7 @@
 # North Star: debt-settlement financial clarity (case study)
 
-**Prototype:** https://abhinav-git44.github.io/northstar/  
+**Live prototype (public):** https://claude.ai/artifact/PNeMii7tFj7KTfcudQ7V6N  
+**Mirror on GitHub Pages:** https://abhinav-git44.github.io/northstar/ (once Pages is enabled)  
 **Repository:** https://github.com/abhinav-git44/northstar
 **Submission PDF:** `NorthStar_Product_Strategy_and_Design.pdf` (19 pages, 16:9)
 
