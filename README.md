@@ -5,6 +5,8 @@
 **Repository:** https://github.com/abhinav-git44/northstar
 **Submission PDF:** `NorthStar_Product_Strategy_and_Design.pdf` (19 pages, 16:9)
 
+> **New: ClearPath (8-page version of this assignment).** See the [`clearpath/`](clearpath/) folder for the 8-page proposal PDF and a working prototype. On GitHub Pages the prototype is at https://abhinav-git44.github.io/northstar/clearpath/prototype/
+
 ## Product overview
 North Star is a customer-facing web app (mobile-first) for people enrolled in a US debt-settlement program. It shows where their money stands (available, reserved, pending), how their plan is progressing, and what to do when a payment goes wrong.
 

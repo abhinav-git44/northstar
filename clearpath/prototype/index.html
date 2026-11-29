@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClearPath prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, trustworthy money app for people under stress
+   IDEA: an app-store tour of a shipped debt-settlement app, plus the live app and a control desk
+   PICTURE: navy tour cards with live mini phones, then the full working phone
+   COLOUR and TYPE: deep navy #16296B fields, soft sky-blue app canvas, navy ink, purple avatar, green/red money pills; Rubik
+   LAYOUT: tour strip on top; controls | phone | behind-the-scenes below; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#EEF2F8,#0B1230);--panel:light-dark(#FFFFFF,#141D45);--pink:light-dark(#0F1F3D,#E6ECF7);--pmuted:light-dark(#5C6B85,#A4B0CC);--pline:light-dark(#DCE3EE,#28335F);--psoft:light-dark(#F3F6FB,#1A2452);--navy:#16296B;
+--ink:#1E3557;--muted:#6E7F99;--line:#DDE6F1;--card:#F8FBFF;--dark:#26476B;--green:#2E9E5B;--gbg:#E2F5E9;--red:#D9415A;--rbg:#FDE7EB;--amber:#A0620A;--abg:#FFF3DE;--blue:#2F62C9;--bbg:#E6EEFC;--purple:#6A3EC2}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--pink);font:15px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+.tc:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #4C7BE0;outline-offset:2px}
+.tour{background:var(--navy);color:#fff;padding:26px 0 30px}
+.tour h1{font-size:clamp(26px,3.4vw,40px);line-height:1.05;margin:0;padding:0 max(4vw,16px)}
+.tour p{margin:6px 0 0;padding:0 max(4vw,16px);color:#C8D3F2;font-size:15px;max-width:72ch}
+.strip{scroll-padding-inline:max(4vw,16px);display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:20px max(4vw,16px) 6px}
+.tc{cursor:pointer;flex:none;scroll-snap-align:start;width:262px;height:470px;border-radius:26px;background:linear-gradient(180deg,#1C3484,#122468);border:1px solid #2B4296;overflow:hidden;position:relative;text-align:left;padding:0;color:#fff}
+.tc h3{font-size:25px;line-height:1.05;margin:20px 62px 0 20px;font-weight:600;letter-spacing:-.01em}
+.tc .ic{position:absolute;right:18px;top:20px;width:34px;height:34px}
+.mini{position:absolute;left:20px;top:112px;width:232px;height:420px;border:6px solid #0B1020;border-radius:30px 30px 0 0;overflow:hidden;background:#fff}
+.mini .mscr{width:375px;height:700px;transform:scale(.6);transform-origin:top left;pointer-events:none;overflow:hidden;color:var(--ink);background:linear-gradient(180deg,#E6F0FB 0,#F5F9FE 260px,#FFF 100%);padding:0 18px 22px;font-size:14.5px}
+.tc:hover .mini,.tc:focus-visible .mini{transform:translateY(-4px)}.mini{transition:transform .3s}
+.tnav{display:flex;gap:8px;padding:10px max(4vw,16px) 0}
+.tnav button{border:1px solid #3B55A8;background:none;color:#fff;border-radius:10px;min-height:40px;min-width:44px;font-size:18px}
+.wrap{display:grid;grid-template-columns:minmax(0,290px) 400px minmax(0,1fr);gap:20px;padding:22px max(4vw,16px) 40px;align-items:start;max-width:1460px;margin:0 auto}
+.panel{background:var(--panel);border:1px solid var(--pline);border-radius:16px;padding:14px}
+.panel h2{font-size:16px;margin:0 0 4px}
+.hint{font-size:13px;color:var(--pmuted);margin:0 0 10px}
+.grp{margin-bottom:12px}.grp b{display:block;font-size:13px;margin-bottom:4px}
+.ev{display:block;width:100%;text-align:left;border:1px solid var(--pline);background:var(--psoft);border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:13.5px;min-height:44px}
+.ev:hover:not(:disabled){border-color:#4C7BE0}.ev:disabled{opacity:.4;cursor:not-allowed}
+.ev small{display:block;color:var(--pmuted);font-size:12px}
+.reset{width:100%;border:1px solid var(--pink);background:none;border-radius:10px;padding:10px;font-weight:600;min-height:44px}
+/* phone */
+.phonecol{position:sticky;top:12px}
+.phone{width:400px;max-width:100%;height:820px;max-height:calc(100vh - 30px);min-height:640px;border:11px solid #0B1020;border-radius:48px;position:relative;overflow:hidden;display:flex;flex-direction:column;margin:0 auto;box-shadow:0 30px 60px -25px rgba(10,20,60,.55);background:#fff}
+.notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:110px;height:30px;background:#0B1020;border-radius:20px;z-index:3}
+.scr{flex:1;overflow-y:auto;color:var(--ink);background:radial-gradient(circle at 70% 60px,transparent 60px,rgba(120,160,220,.10) 61px,transparent 62px,transparent 110px,rgba(120,160,220,.10) 111px,transparent 112px,transparent 160px,rgba(120,160,220,.08) 161px,transparent 162px) no-repeat,linear-gradient(180deg,#E6F0FB 0,#F5F9FE 260px,#FFFFFF 100%);padding:0 18px 22px;font-size:14.5px}
+.sb{display:flex;justify-content:space-between;font-size:14px;font-weight:600;padding:12px 8px 14px;color:#0B1020}
+.nav{display:flex;align-items:flex-end;border-top:1px solid var(--line);background:#fff;padding:6px 6px 16px}
+.nav button{flex:1;border:0;background:none;color:var(--muted);font-size:11.5px;padding:4px 0;min-height:52px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.nav button .t{width:46px;height:38px;border-radius:12px;display:grid;place-items:center}
+.nav button.on{color:var(--ink);font-weight:600}.nav button.on .t{background:var(--dark);color:#fff;box-shadow:0 6px 14px -6px rgba(38,71,107,.7)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hdr{display:flex;align-items:center;gap:12px;margin:2px 0 14px}
+.av{width:46px;height:46px;border-radius:50%;background:var(--purple);color:#fff;display:grid;place-items:center;font-weight:600;font-size:17px;flex:none}
+.hdr .nm{font-weight:600;font-size:17px}.hdr .gm{color:var(--muted);font-size:13px}
+.bell{margin-left:auto;border:0;background:none;position:relative;padding:8px;min-width:44px;min-height:44px;color:var(--ink)}
+.bell b{position:absolute;top:4px;right:4px;background:var(--red);color:#fff;font-size:10px;border-radius:9px;min-width:17px;height:17px;display:grid;place-items:center}
+.back{display:flex;align-items:center;gap:6px;border:0;background:none;padding:4px 0;min-height:40px;color:var(--ink);margin-bottom:2px}
+.ttl{font-size:21px;font-weight:600;margin:0 0 4px;color:var(--ink)}
+.sub{color:var(--muted);font-size:13px;margin-bottom:12px}
+.lbl{color:#3E68A8;font-size:14px}
+.big{font-size:42px;font-weight:500;letter-spacing:-.02em;line-height:1.1;color:#0F1F3D;font-variant-numeric:tabular-nums}
+.big small,.mid small,.money small{font-size:.55em;color:var(--muted);font-weight:400}
+.mid{font-size:24px;font-weight:500;font-variant-numeric:tabular-nums}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}
+.duo .k{color:#3E68A8;font-size:13px}.duo .v{font-size:17px;font-weight:500}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:0 4px 14px -10px rgba(30,53,87,.25)}
+button.card{display:block;width:100%;text-align:left;color:var(--ink)}
+.card.darkc{background:var(--dark);color:#fff;border-color:var(--dark)}
+.card.darkc .lbl,.card.darkc .k{color:#C9D9EE}
+.card.alert{background:var(--abg);border-color:#F1D29E}
+.card.badc{background:var(--rbg);border-color:#F3B8C3}
+.card.dash{border-style:dashed;background:#fff}
+.bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:#E3EAF3;margin:12px 0 8px}
+.bar i{display:block;height:100%;transition:width .5s}
+.leg{display:grid;grid-template-columns:12px 1fr auto;gap:5px 8px;font-size:13px;align-items:center}
+.sw{width:12px;height:12px;border-radius:3px}
+.sw.a{background:var(--green)}.sw.s{background:repeating-linear-gradient(45deg,#26476B 0 1.5px,#fff 1.5px 5px);border:1px solid #26476B}.sw.f{background:#8FB0E8}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.amt{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sec{font-weight:600;font-size:15px;margin:18px 2px 8px;display:flex;justify-content:space-between;align-items:center}
+.ib{border:0;background:#E3EDF9;color:#3E68A8;border-radius:9px;width:36px;height:36px;display:grid;place-items:center}
+.ib.on{background:var(--dark);color:#fff}
+.svc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.svc button{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 4px 10px;font-size:12.5px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;min-height:84px}
+.svc svg{color:#3E68A8;width:26px;height:26px}
+.pill{display:inline-block;border-radius:9px;padding:3px 10px;font-size:13px;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.p-red{background:var(--rbg);color:var(--red)}.p-green{background:var(--gbg);color:var(--green)}.p-blue{background:var(--bbg);color:var(--blue)}.p-grey{background:#EEF2F7;color:var(--muted)}
+.st{display:inline-block;font-size:11.5px;font-weight:500;padding:2px 8px;border-radius:7px;white-space:nowrap}
+.s-ok{background:var(--gbg);color:var(--green)}.s-pend{background:var(--bbg);color:var(--blue)}.s-sch{background:#EEF2F7;color:var(--ink)}.s-warn{background:var(--abg);color:var(--amber)}.s-bad{background:var(--rbg);color:var(--red)}.s-plan{background:#fff;color:var(--muted);border:1px dashed #B7C3D4}
+.seg{display:flex;gap:8px;margin:4px 0 10px}
+.seg button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font-size:13.5px;min-height:40px;color:var(--ink)}
+.seg button.on{background:var(--dark);color:#fff;border-color:var(--dark);box-shadow:0 6px 14px -8px rgba(38,71,107,.8)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.chips button{border:1px solid var(--line);border-radius:9px;padding:5px 11px;font-size:12.5px;background:#EAF1FA;min-height:34px;color:var(--ink)}
+.chips button.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+.date{text-align:center;margin:14px 0 8px}.date span{background:#EDF2F8;color:var(--muted);font-size:12px;border-radius:7px;padding:3px 10px}
+.txc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 12px;margin-bottom:8px}
+.tx{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;width:100%;border:0;background:none;text-align:left;color:var(--ink);min-height:52px}
+.tx+.tx{border-top:1px solid var(--line)}
+.tx .t{font-size:14.5px;font-weight:500}.tx .s{font-size:12.5px;color:var(--muted)}
+.search{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:16px;background:#fff;color:var(--ink);margin-bottom:8px}
+.tl{margin:6px 0 4px}
+.tl div{position:relative;padding:0 0 12px 24px;font-size:13.5px}
+.tl div:before{content:"";position:absolute;left:3px;top:4px;width:11px;height:11px;border-radius:50%;border:2px solid #AFC0D6;background:#fff}
+.tl div.d:before{background:var(--dark);border-color:var(--dark)}
+.tl div.x:before{background:var(--red);border-color:var(--red)}
+.tl div:after{content:"";position:absolute;left:8.5px;top:17px;bottom:0;border-left:1.5px solid #D3DEEB}
+.tl div:last-child:after{display:none}
+.tl small{color:var(--muted)}
+.q{font-weight:600;font-size:14px;margin-top:10px}
+.kv .row{font-size:13.5px;padding:6px 0;border-bottom:1px solid var(--line)}.kv .row:last-child{border:0}
+.kv .row span:first-child{color:var(--muted)}
+.btn{display:block;width:100%;border:1.5px solid var(--dark);background:#fff;color:var(--dark);border-radius:12px;padding:11px;font-weight:500;margin-top:8px;min-height:46px}
+.btn.p{background:var(--dark);color:#fff}
+.btn.ghost{border:1.5px dashed #B7C3D4;color:var(--muted)}
+.link{border:0;background:none;color:#3E68A8;font-weight:500;padding:0;font-size:inherit;text-decoration:underline}
+.note{font-size:12.5px;color:var(--muted);margin:4px 2px}
+.list{background:#fff;border:1px solid var(--line);border-radius:14px;padding:2px 14px;margin-bottom:12px}
+.li{display:flex;align-items:center;gap:12px;padding:12px 0;width:100%;border:0;background:none;text-align:left;color:var(--ink);min-height:50px}
+.li+.li{border-top:1px solid var(--line)}
+.li .gr{flex:1}.li .s{font-size:12.5px;color:var(--muted)}
+.prog{height:8px;border-radius:5px;background:#E3EAF3;overflow:hidden;margin:10px 0 4px}.prog i{display:block;height:100%;background:var(--green);border-radius:5px;transition:width .5s}
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dg .card{margin:0;padding:12px}
+.dg .k{font-size:12px;color:#3E68A8;margin-top:6px}.dg .nm{font-size:15px;font-weight:500;line-height:1.25}
+.mgr{display:flex;align-items:center;gap:10px;background:#E9F1FB;border-radius:14px;padding:12px}
+.mgr .av{width:34px;height:34px;font-size:13px}
+.round{width:34px;height:34px;border-radius:50%;border:0;background:#5B95D6;color:#fff;display:grid;place-items:center}
+.round svg{width:17px;height:17px}
+.badge{display:inline-block;border:1px solid #2BB58A;color:#1E9A74;border-radius:7px;padding:1px 9px;font-size:12.5px}
+.bin{width:96px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit;font-size:16px;text-align:right;color:var(--ink);background:#fff}
+.toast{position:absolute;left:14px;right:14px;bottom:86px;background:#0F1F3D;color:#fff;border-radius:12px;padding:10px 12px;font-size:13px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:4}
+.toast.on{opacity:1;transform:none}
+/* ops */
+.otabs{display:flex;gap:6px;margin:6px 0 10px;flex-wrap:wrap}
+.otabs button{border:1px solid var(--pline);background:none;border-radius:8px;padding:5px 12px;font-size:13px;min-height:36px}
+.otabs button.on{background:var(--pink);color:var(--panel);border-color:var(--pink)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:600;color:var(--pmuted);border-bottom:1px solid var(--pline);padding:6px}
+td{border-bottom:1px solid var(--pline);padding:6px;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tot td{font-weight:700;border-top:2px solid var(--pink)}
+.ops td:nth-child(3){min-width:150px}
+.mono{font-variant-numeric:tabular-nums;white-space:nowrap}
+.log{max-height:520px;overflow:auto}.log div{font-size:13px;padding:6px 0;border-bottom:1px solid var(--pline)}
+.src{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;margin-right:6px;background:var(--psoft)}
+.mockline{font-size:12px;color:var(--pmuted);text-align:center;margin-top:8px}
+@media(max-width:1140px){.wrap{grid-template-columns:minmax(0,1fr) 400px}.ops{grid-column:1/-1}}
+@media(max-width:780px){.wrap{grid-template-columns:minmax(0,1fr)}.phonecol{position:static;order:-1}.phone{width:100%;border-width:7px;border-radius:34px;height:740px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<section class="tour" aria-label="App tour">
+ <h1>ClearPath: your settlement savings, made clear</h1>
+ <p>A tour of the app (tap any card to open that screen below), then the live prototype with controls to play what the bank and our team do.</p>
+ <div class="strip" id="strip"></div>
+ <div class="tnav"><button id="tprev" aria-label="Previous screens">←</button><button id="tnext" aria-label="Next screens">→</button></div>
+</section>
+<div class="wrap">
+ <aside class="panel" id="controls"></aside>
+ <div class="phonecol">
+  <div class="phone"><div class="notch"></div>
+   <div class="scr" id="scr"></div>
+   <div class="toast" id="toast"></div>
+   <nav class="nav" id="tabs"></nav></div>
+  <div class="mockline">All people, companies, amounts and IDs are made up for this demo.</div>
+ </div>
+ <section class="panel ops" id="ops"></section>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=n=>(n<0?'−':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const sfmt=n=>(n>0?'+':'')+fmt(n);
+const big=n=>{const a=Math.abs(n),w=Math.floor(a+1e-9),c=Math.round((a-w)*100);return `${n<0?'−':''}$ ${w.toLocaleString('en-US')}<small>.${String(c).padStart(2,'0')}</small>`};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const IC={home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+debts:'<circle cx="9" cy="6.5" r="3"/><circle cx="15.5" cy="6.5" r="3"/><path d="M3 14h3.5l3 2h4a1.8 1.8 0 0 1 0 3.6H10M3 21h10.5l6.3-4.6a1.8 1.8 0 0 0-2.4-2.7L14 16"/>',
+tx:'<ellipse cx="9" cy="5.5" rx="6" ry="2.5"/><path d="M3 5.5v9c0 1.4 2.7 2.5 6 2.5M15 5.5V9M3 10c0 1.4 2.7 2.5 6 2.5"/><path d="M13 13h8m-3-3 3 3-3 3M21 19h-8m3-3-3 3 3 3"/>',
+doc:'<path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h5"/>',
+more:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/>',
+bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+back:'<path d="M20 12H5m6-6-6 6 6 6"/>',
+grid:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+budget:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 10h10l-3-3M17 14H7l3 3"/>',
+report:'<path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M9 14l2 2 4-4"/>',
+help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.5v.4M12 17v.01"/>',
+filter:'<path d="M4 6h16M7 12h10M10 18h4"/>',sort:'<path d="M8 4v16m-4-4 4 4 4-4M16 20V4m-4 4 4-4 4 4"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',chev:'<path d="m9 6 6 6-6 6"/>',
+mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+shield:'<path d="M12 3 4.5 6v6c0 4.7 3.2 7.8 7.5 9 4.3-1.2 7.5-4.3 7.5-9V6z"/><path d="m9 12 2 2 4-4"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+card:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 7h6"/>'};
+const I=(n,s='')=>`<svg class="i" viewBox="0 0 24 24" ${s}>${IC[n]}</svg>`;
+
+const INIT={
+ asOf:'Dec 2, 9:40 AM ET',opening:5635,caseNo:3400,evtNo:5100,opsTab:'math',
+ budget:{inc:[['Take-home pay',3150],['Child support',0],['Rental / other income',0],['Social Security',0],['Retirement income',0]],exp:[['Rent',1250],['Utilities',180],['Groceries',420],['Transport',210],['Phone & internet',95],['Insurance',140],['Other',165]],tab:'inc'},
+ debts:[{id:'D1',name:'Bluefield Card Services',orig:'Bluefield Bank',enrolled:3900,deal:1150,set:'SET-0193',agreed:'Nov 12, 2026'},{id:'D2',name:'Northway Bank',orig:'Northway Bank',enrolled:5200,deal:1860,set:'SET-0201',agreed:'Oct 28, 2026'},{id:'D3',name:'Harbor Retail Credit',orig:'Harbor store card',enrolled:2100,deal:480,set:'SET-0207',agreed:'Nov 10, 2026'}],
+ entries:[
+  {id:'TXN-0981',date:'Nov 3',kind:'deposit',title:'Monthly deposit',amount:410,status:'completed',posted:true,links:[],ref:'DEP-1101',ev:[['Nov 1','Deposit requested from your bank','System'],['Nov 3','Deposit arrived','Bank']]},
+  {id:'TXN-0982',date:'Nov 3',kind:'deposit',title:'Deposit recorded twice',amount:410,status:'corrected',posted:true,links:['TXN-0990'],ref:'DEP-1101',ev:[['Nov 3','Same deposit recorded a second time by mistake','System'],['Nov 4','Daily check found the double entry','System']]},
+  {id:'TXN-0990',date:'Nov 4',kind:'correction',title:'Correction: double entry removed',amount:-410,status:'completed',posted:true,links:['TXN-0982'],ref:'COR-0031',ev:[['Nov 4','Correction approved by two team members','Ops'],['Nov 4','You were notified','System']]},
+  {id:'TXN-0995',date:'Nov 5',kind:'payment',title:'Settlement payment · Northway',amount:-620,status:'completed',posted:true,links:[],ref:'PAY-24-0951',pay:'P5',ev:[['Nov 5','Sent to Northway’s bank (ACH)','System'],['Nov 6','Bank confirmed it arrived','Bank']]},
+  {id:'TXN-0996',date:'Nov 5',kind:'fee',title:'Program fee · Northway 1 of 3',amount:-185,status:'completed',posted:true,links:[],ref:'FEE-0951',ev:[['Nov 5','Fee taken with payment 1 of 3','System']]},
+  {id:'TXN-1001',date:'Nov 20',kind:'payment',title:'Settlement payment · Harbor',amount:-480,status:'returned',posted:true,links:['TXN-1002'],ref:'PAY-24-0977',pay:'P4',ev:[['Nov 18','Sent to Harbor’s bank (ACH)','System'],['Nov 20','Bank confirmed it was delivered','Bank'],['Nov 24','Harbor’s bank sent it back (code R03: account not found)','Bank']]},
+  {id:'TXN-1002',date:'Nov 24',kind:'return',title:'Money returned · Harbor',amount:480,status:'completed',posted:true,links:['TXN-1001'],ref:'RET-0412',pay:'P4',ev:[['Nov 24','$480 came back to your account','Bank'],['Nov 24','Kept aside for Harbor; case CS-3318 opened','System']]},
+  {id:'TXN-1010',date:'Dec 1',kind:'deposit',title:'Monthly deposit',amount:410,status:'pending',posted:false,links:[],ref:'DEP-1201',ev:[['Dec 1','Deposit requested from your bank','System']]}],
+ payments:[
+  {id:'P1',who:'Bluefield Card Services',part:'Settlement 1 of 1',set:'SET-0193',amount:1150,method:'check',chk:'#1042',date:'Nov 26',state:'issued',ref:'PAY-24-1042',ev:[['Nov 18','Approved by you'],['Nov 26','Check #1042 printed'],['Nov 26','Check mailed']]},
+  {id:'P2',who:'Northway Bank',part:'Payment 2 of 3',set:'SET-0201',amount:620,method:'ach',date:'Dec 5',state:'scheduled',ref:'PAY-24-1104',ev:[['Nov 30','Approved by you'],['Nov 30','Scheduled for Dec 5']]},
+  {id:'F2',who:'Program fee',part:'With Northway payment 2 of 3',set:'SET-0201',amount:185,method:'fee',date:'Dec 5',state:'scheduled',ref:'FEE-1104',ev:[['Nov 30','Scheduled with Northway payment 2']]},
+  {id:'P3',who:'Northway Bank',part:'Payment 3 of 3',set:'SET-0201',amount:620,method:'tbc',date:'around Jan 5',state:'planned',ref:'—',ev:[['Oct 28','Part of the plan you agreed']]},
+  {id:'P4',who:'Harbor Retail Credit',part:'Settlement 1 of 1',set:'SET-0207',amount:480,method:'ach',date:'Nov 18',state:'returned',ref:'PAY-24-0977',caseId:'CS-3318',ev:[['Nov 14','Approved by you'],['Nov 18','Sent to Harbor’s bank'],['Nov 20','Bank said it was delivered'],['Nov 24','Returned by Harbor’s bank','x']]},
+  {id:'P5',who:'Northway Bank',part:'Payment 1 of 3',set:'SET-0201',amount:620,method:'ach',date:'Nov 5',state:'completed',ref:'PAY-24-0951',ev:[['Oct 30','Approved by you'],['Nov 5','Sent to Northway’s bank'],['Nov 6','Completed']]}],
+ cases:[{id:'CS-3318',title:'Harbor payment came back',status:'Open · checking Harbor’s bank details',opened:'Nov 24',updated:'Dec 1'}],
+ log:[['Nov 24','Bank','EVT-5091','ACH return R03 for PAY-24-0977 ($480)'],['Nov 24','System','—','Return credit TXN-1002 posted, linked to TXN-1001; $480 kept aside for SET-0207'],['Nov 24','Ops','—','Case CS-3318 opened'],['Dec 1','System','EVT-5099','Deposit request DEP-1201 sent to customer’s bank ($410)']],
+ lastBankEvt:'EVT-5099'};
+let S,nav,ui;
+
+const P=id=>S.payments.find(p=>p.id===id), E=id=>S.entries.find(e=>e.id===id);
+function bucket(p){if(['issued','sent'].includes(p.state))return'fly';if(['scheduled','failed'].includes(p.state))return'set';if(p.state==='returned'&&!p.replacedBy)return'set';return null}
+function money(){
+ const posted=S.opening+S.entries.filter(e=>e.posted).reduce((a,e)=>a+e.amount,0);let fly=0,set=0;const fl=[],sl=[];
+ S.payments.forEach(p=>{const b=bucket(p);if(b==='fly'){fly+=p.amount;fl.push(p)}if(b==='set'){set+=p.amount;sl.push(p)}});
+ const pend=S.entries.filter(e=>e.kind==='deposit'&&e.status==='pending').reduce((a,e)=>a+e.amount,0);
+ return{posted,fly,set,avail:posted-fly-set,pend,fl,sl}}
+const short=w=>w.split(' ')[0];
+const mname=p=>({check:'Check '+(p.chk||''),ach:'Bank transfer (ACH)',wire:'Wire',fee:'Taken from your account',tbc:'To be confirmed'})[p.method];
+function stat(p){
+ if(p.state==='planned')return['Planned','s-plan'];if(p.state==='awaiting')return['Needs your OK','s-warn'];if(p.state==='scheduled')return['Scheduled','s-sch'];
+ if(p.state==='issued')return p.delayed?['Not cashed yet','s-warn']:['Check mailed','s-pend'];
+ if(p.state==='sent')return p.delayed?['Taking longer','s-warn']:['On its way','s-pend'];
+ if(p.state==='completed')return[p.method==='check'?'Cashed':'Completed','s-ok'];
+ if(p.state==='failed')return['Not sent','s-bad'];
+ if(p.state==='returned')return p.replacedBy?['Returned · re-sent','s-sch']:['Returned','s-bad'];return[p.state,'s-sch']}
+function estat(e){
+ if(e.status==='pending')return['On the way','s-pend'];if(e.status==='returned')return e.kind==='deposit'?['Didn’t go through','s-bad']:['Returned','s-bad'];
+ if(e.status==='corrected')return['Corrected','s-sch'];if(e.kind==='correction')return['Correction','s-sch'];if(e.kind==='return')return['Money back','s-sch'];return['Cleared','s-ok']}
+const chip=([t,c])=>`<span class="st ${c}">${t}</span>`;
+const needs=p=>(p.state==='returned'&&!p.replacedBy)||p.state==='failed'||(p.delayed&&['issued','sent'].includes(p.state))||p.state==='awaiting';
+function alerts(){
+ const a=[];
+ S.entries.filter(e=>e.kind==='deposit'&&e.status==='returned').forEach(e=>a.push({t:`Your ${e.date} deposit didn’t go through.`,s:'Your scheduled payments are still covered.',v:'entry',id:e.id}));
+ S.payments.filter(needs).forEach(p=>{const w=short(p.who);
+  const m={returned:[`A payment to ${w} came back.`,`Your ${fmt(p.amount)} is safe and kept for ${w}. No action needed.`],failed:[`A payment to ${w} couldn’t be sent.`,`Your ${fmt(p.amount)} is still kept for it.`],awaiting:[`Please review your next ${w} payment.`,`${fmt(p.amount)} · ${p.date}`]}[p.state]||[`Your ${w} payment is taking longer than usual.`,'Your money is still held for it. No action needed.'];
+  a.push({t:m[0],s:m[1],v:'pay',id:p.id})});
+ return a}
+
+/* ---------- screens (pure: take state, return HTML) ---------- */
+const sbar=`<div class="sb"><span>9:41</span><span>●●● ▮</span></div>`;
+const backBtn=(t='Back')=>`<button class="back" data-back>${I('back')}<span class="sr">${t}</span></button>`;
+function home(){
+ const m=money(),al=alerts(),w=v=>Math.max(0,v/m.posted*100);
+ const next=S.payments.filter(p=>['scheduled','awaiting'].includes(p.state)&&p.method!=='fee')[0];
+ return `${sbar}<div class="hdr"><div class="av">MR</div><div><div class="nm">Maya Rivera</div><div class="gm">Good morning!</div></div>
+ <button class="bell" data-go="alerts" aria-label="Alerts">${I('bell')}${al.length?`<b>${al.length}</b>`:''}</button></div>
+ <div class="lbl">Available for new settlements</div><div class="big">${big(m.avail)}</div>
+ <div class="note" style="margin:0">Not yet kept for any payment · updated ${S.asOf}</div>
+ <div class="duo"><div><div class="k">Next payment</div><div class="v">${next?big(next.amount):'—'}</div></div><div><div class="k">Payment date</div><div class="v">${next?next.date+', 2026':'—'}</div></div></div>
+ <div class="card"><div class="bar" style="margin-top:0"><i style="width:${w(m.avail)}%;background:var(--green)"></i><i class="sw s" style="width:${w(m.set)}%;border:0;border-radius:0"></i><i style="width:${w(m.fly)}%;background:#8FB0E8"></i></div>
+ <div class="leg"><span class="sw a"></span><span>Available</span><span class="amt">${fmt(m.avail)}</span><span class="sw s"></span><span>Kept for upcoming payments</span><span class="amt">${fmt(m.set)}</span><span class="sw f"></span><span>On its way to creditors</span><span class="amt">${fmt(m.fly)}</span><span></span><b>In your account</b><b class="amt">${fmt(m.posted)}</b></div>
+ ${m.pend?`<div class="row" style="margin-top:8px;font-size:13px"><span>+ Deposit on the way (not counted yet)</span><span class="amt" style="color:var(--blue)">+${fmt(m.pend)}</span></div>`:''}
+ <button class="link" data-go="why" style="margin-top:8px;font-size:13px">How is this worked out?</button></div>
+ ${al.length?`<button class="card alert" data-${al[0].v}="${al[0].id}"><b>${al[0].t}</b><br><span style="font-size:13.5px">${al[0].s}</span><br><span class="link">${al.length>1?`See all ${al.length} updates`:'See details'}</span></button>`:`<div class="card" style="background:var(--gbg);border-color:#BFE6CD"><b>All on track.</b> Nothing needs your attention.</div>`}
+ <div class="sec">Services</div>
+ <div class="svc">${[['debts','debts','Debts'],['tx','tx','Transactions'],['budget','budget','Budget'],['statements','report','Statements'],['docs','doc','Documents'],['helpv','help','Help']].map(([g,i,n])=>`<button data-${['debts','tx','docs'].includes(g)?'tab':'go'}="${g}">${I(i)}${n}</button>`).join('')}</div>`}
+
+function why(){const m=money();
+ return `${sbar}${backBtn()}<div class="ttl">How your balance works</div>
+ <div class="card kv"><div class="row"><span>In your account</span><span class="amt">${fmt(m.posted)}</span></div><div class="row"><span>− On its way to creditors</span><span class="amt">${fmt(-m.fly)}</span></div><div class="row"><span>− Kept for upcoming payments</span><span class="amt">${fmt(-m.set)}</span></div><div class="row"><b>= Available</b><b class="amt">${fmt(m.avail)}</b></div></div>
+ <div class="q">In your account</div><div>Money that has fully arrived in your settlement account.</div>
+ <div class="q">On its way</div><div>A payment that was sent but isn’t finished. For a check, the creditor hasn’t cashed it yet. The money is still in your account until then.</div>
+ <div class="q">Kept for upcoming payments</div><div>Saved for payments you approved, and for payments that came back and will be sent again.</div>
+ <div class="q">Deposits on the way</div><div>Not counted until they arrive, because your bank can still send them back.</div>
+ <div class="q">Planned payments</div><div>Part of your plan but not approved yet, so nothing is kept aside.</div>`}
+
+function alertsV(){const al=alerts();
+ return `${sbar}${backBtn()}<div class="ttl">Updates</div><div class="sub">${al.length} thing${al.length===1?'':'s'} to know</div>
+ ${al.map(a=>`<button class="card alert" data-${a.v}="${a.id}"><b>${a.t}</b><br><span style="font-size:13.5px">${a.s}</span></button>`).join('')||'<div class="card">Nothing needs your attention.</div>'}`}
+
+function debtsV(){
+ const ds=S.debts.map(d=>{const ps=S.payments.filter(p=>p.set===d.set&&p.method!=='fee');const paid=ps.filter(p=>p.state==='completed').reduce((a,p)=>a+p.amount,0);return{...d,ps,paid,done:paid>=d.deal}});
+ const paid=ds.reduce((a,d)=>a+d.paid,0),deal=ds.reduce((a,d)=>a+d.deal,0),pct=Math.round(paid/deal*100);
+ const f=ui.debtF,list=ds.filter(d=>f==='all'||(f==='done')===d.done);
+ return `${sbar}<div class="ttl">Debts</div>
+ <div class="card"><div class="lbl" style="font-size:13px">Paid to creditors so far</div><div class="row"><span class="mid">${big(paid)} <small>/ ${deal.toLocaleString('en-US')}.00</small></span><span style="color:var(--green);font-weight:600">${ds.filter(d=>d.done).length}<span style="color:var(--muted);font-weight:400">/${ds.length} resolved</span></span></div>
+ <div class="prog"><i style="width:${pct}%"></i></div><div class="row note" style="margin:0"><span>Enrolled debt ${fmt(ds.reduce((a,d)=>a+d.enrolled,0))} · agreed to settle for ${fmt(deal)}</span><span>${pct}%</span></div></div>
+ <div class="sec">Accounts</div>
+ <div class="chips">${[['all','All'],['done','Resolved'],['open','In progress']].map(([k,n])=>`<button class="${f===k?'on':''}" data-df="${k}">${n}</button>`).join('')}</div>
+ <div class="dg">${list.map(d=>`<button class="card" data-debt="${d.id}" style="text-align:left;color:var(--ink)"><span class="st ${d.done?'s-ok':d.ps.some(needs)?'s-bad':'s-pend'}">${d.done?'Resolved':d.ps.some(needs)?'Needs attention':'Paying'}</span>
+ <div class="k">Creditor</div><div class="nm">${d.name}</div><div class="prog" style="height:6px"><i style="width:${Math.round(d.paid/d.deal*100)}%"></i></div><div class="note" style="margin:0">${fmt(d.paid)} of ${fmt(d.deal)}</div></button>`).join('')||'<p class="note">None yet.</p>'}</div>
+ <p class="note" style="margin-top:12px">“Resolved” means every agreed payment is complete. Your settlement letters are in Documents.</p>`}
+
+function debtV(id){
+ const d=S.debts.find(x=>x.id===id),ps=S.payments.filter(p=>p.set===d.set);const paid=ps.filter(p=>p.state==='completed'&&p.method!=='fee').reduce((a,p)=>a+p.amount,0);
+ return `${sbar}${backBtn()}<div class="ttl">${d.name}</div><div class="sub">Original creditor: ${d.orig} · ${d.set}</div>
+ <div class="card darkc"><div class="lbl">Agreed settlement</div><div class="mid" style="color:#fff">${big(d.deal)}</div><div class="prog" style="background:rgba(255,255,255,.2)"><i style="width:${Math.round(paid/d.deal*100)}%"></i></div><div style="font-size:13px">${fmt(paid)} paid · ${fmt(d.deal-paid)} to go · was ${fmt(d.enrolled)}</div></div>
+ <div class="card kv"><div class="row"><span>Deal agreed</span><span>${d.agreed}</span></div><div class="row"><span>Payments</span><span>${ps.filter(p=>p.method!=='fee').length}</span></div></div>
+ <div class="sec">Payments for this debt</div>${ps.map(payCard).join('')}`}
+
+function payCard(p){
+ const cls=(p.state==='returned'&&!p.replacedBy)||p.state==='failed'?'badc':needs(p)?'alert':p.state==='planned'?'dash':'';
+ return `<button class="card ${cls}" data-pay="${p.id}"><div class="row"><span><b>${p.who}</b><br><span class="note" style="margin:0">${p.part} · ${mname(p)}</span><br><span class="note" style="margin:0">${p.state==='planned'?'Planned for '+p.date:p.date}</span></span><span style="text-align:right"><span class="amt">${fmt(p.amount)}</span><br>${chip(stat(p))}</span></div>${p.state==='planned'?'<div class="note" style="margin:6px 0 0">No money kept aside yet</div>':''}</button>`}
+
+function rows(){
+ const r=S.entries.map(e=>({e,date:e.date,title:e.title,amt:e.amount,st:estat(e),type:e.kind,ref:e.ref,id:e.id,pending:e.status==='pending'}));
+ S.payments.filter(p=>['issued','sent'].includes(p.state)).forEach(p=>r.push({p,date:p.date,title:(p.method==='check'?'Check · ':'Settlement payment · ')+short(p.who),amt:-p.amount,st:stat(p),type:'payment',ref:p.ref,id:p.id,pending:true}));
+ const ord=d=>{const[m,n]=d.split(' ');return(m==='Dec'?100:0)+parseInt(n)};return r.sort((a,b)=>ord(b.date)-ord(a.date)||(b.id>a.id?1:-1))}
+const pillC=r=>r.pending?'p-blue':r.st[1]==='s-bad'||r.st[0]==='Corrected'?'p-grey':r.amt<0?'p-red':'p-green';
+function txV(){
+ const seg=ui.txSeg;let body='';
+ if(seg==='recent'){
+  const f={all:()=>true,deposit:r=>r.type==='deposit',payment:r=>r.type==='payment'||r.type==='fee',fix:r=>['return','correction'].includes(r.type)||r.e&&['returned','corrected'].includes(r.e.status),pending:r=>r.pending};
+  const q=ui.q.trim().toLowerCase().replace(/[$,]/g,'');
+  const rs=rows().filter(f[ui.txF]).filter(r=>!q||[r.title,r.ref,r.id,String(Math.abs(r.amt))].join(' ').toLowerCase().includes(q));
+  const groups=[];rs.forEach(r=>{let g=groups.find(x=>x.d===r.date);if(!g)groups.push(g={d:r.date,r:[]});g.r.push(r)});
+  body=`${ui.showSearch?`<input class="search" placeholder="Search amount, name or reference" value="${ui.q.replace(/"/g,'&quot;')}" aria-label="Search transactions">`:''}
+  ${ui.showFilter?`<div class="chips">${[['all','All'],['deposit','Deposits'],['payment','Payments'],['fix','Returns & fixes'],['pending','In progress']].map(([k,n])=>`<button class="${ui.txF===k?'on':''}" data-f="${k}">${n}</button>`).join('')}</div>`:''}
+  ${groups.map(g=>`<div class="date"><span>${g.d}, 2026</span></div><div class="txc">${g.r.map(r=>`<button class="tx" data-${r.e?'entry':'pay'}="${r.e?r.e.id:r.p.id}"><span><span class="t">${r.title}</span><br><span class="s">${r.st[0]}${r.e&&r.e.links.length?' · linked':''}</span></span><span class="pill ${pillC(r)}">${sfmt(r.amt).replace('+','')}</span></button>`).join('')}</div>`).join('')||'<p class="note">Nothing matches. Try another word or filter.</p>'}
+  <p class="note">Earlier: balance on Nov 1 was ${fmt(S.opening)}. We never edit or delete a record; fixes appear as new, linked records.</p>`}
+ else{
+  const L=S.payments,g=(t,a)=>a.length?`<div class="sec" style="font-size:13.5px">${t}</div>${a.map(payCard).join('')}`:'';
+  body=g('Needs attention',L.filter(needs))+g('On its way',L.filter(p=>['issued','sent'].includes(p.state)&&!p.delayed))+g('Scheduled · money kept aside',L.filter(p=>p.state==='scheduled'))+g('Planned',L.filter(p=>p.state==='planned'))}
+ return `${sbar}<div class="ttl">Transactions</div>
+ <div class="seg"><button class="${seg==='recent'?'on':''}" data-seg="recent">Recent Transactions</button><button class="${seg==='upcoming'?'on':''}" data-seg="upcoming">Upcoming</button></div>
+ <div class="sec" style="margin-top:6px">${seg==='recent'?'Recent Transactions':'Upcoming payments'}${seg==='recent'?`<span style="display:flex;gap:8px"><button class="ib ${ui.showSearch?'on':''}" data-tog="showSearch" aria-label="Search">${I('search')}</button><button class="ib ${ui.showFilter?'on':''}" data-tog="showFilter" aria-label="Filter">${I('filter')}</button></span>`:''}</div>${body}`}
+
+function steps(p){
+ const done=p.ev.map(e=>`<div class="${e[2]==='x'?'x':'d'}"><b>${e[1]}</b><br><small>${e[0]}</small></div>`).join('');let todo=[];
+ if(p.method==='check'&&p.state==='issued')todo=['Cashed by '+short(p.who),'Check clears · payment complete'];
+ if(p.method==='ach'&&p.state==='scheduled')todo=['Sent to '+short(p.who)+'’s bank','Bank confirms · payment complete'];
+ if(p.method==='ach'&&p.state==='sent')todo=['Bank confirms · payment complete'];
+ if(p.state==='awaiting')todo=['You approve','Scheduled','Sent','Complete'];if(p.state==='planned')todo=['Sent to you for approval','Scheduled','Sent','Complete'];
+ if(p.method==='fee'&&p.state==='scheduled')todo=['Taken from your account on '+p.date];
+ return `<div class="tl">${done}${todo.map(t=>`<div><b>${t}</b><br><small>not yet</small></div>`).join('')}</div>`}
+function explain(p){const w=short(p.who);
+ if(p.state==='issued'&&!p.delayed)return`The check was mailed on ${p.date}. The payment is complete only when ${w} cashes it. Until then, ${fmt(p.amount)} stays in your account, held for this payment.`;
+ if(p.state==='sent'&&!p.delayed)return`Sent to ${w}’s bank. It isn’t complete until their bank confirms it. Until then, the money is held for this payment.`;
+ if(p.state==='scheduled')return p.method==='fee'?`This fee is taken on ${p.date} with the payment it belongs to. ${fmt(p.amount)} is kept aside for it.`:`Scheduled for ${p.date}. ${fmt(p.amount)} is already kept aside for it, so it isn’t counted in Available.`;
+ if(p.state==='planned')return`Part of your plan, but not approved yet. No money is kept aside for it.`;
+ if(p.state==='awaiting')return`Please check the details. When you approve, we keep ${fmt(p.amount)} aside and schedule it for ${p.date}.`;
+ if(p.state==='completed')return p.method==='check'?`${w} cashed the check and it cleared. This payment is complete.`:p.method==='fee'?`This fee was taken from your account.`:`${w}’s bank confirmed it received the money. This payment is complete.`;return''}
+function sixQ(p){const w=short(p.who);let q;
+ if(p.state==='returned'&&!p.replacedBy)q=[`${w}’s bank sent this payment back. It couldn’t find the account we paid into.`,`The ${fmt(p.amount)} is back in your account. We’re keeping it aside for ${w}, so it isn’t counted in Available.`,`Our team is checking ${w}’s bank details, then we’ll send it again. You’ll see it here. If this changes your settlement, we’ll tell you.`,'No action needed right now.'];
+ else if(p.state==='returned')q=[`${w}’s bank sent the first payment back.`,`We sent a new payment (${P(p.replacedBy).ref}). The returned money is on its way in that payment.`,`Follow the new payment for its progress.`,'No action needed.'];
+ else if(p.state==='failed')q=[`The payment couldn’t be sent: ${w}’s bank details didn’t pass the bank’s checks. No money left your account.`,`The ${fmt(p.amount)} is still kept aside for ${w}.`,`Our team is fixing the details and will send it again. We’ll update this page.`,'No action needed right now.'];
+ else if(p.delayed&&p.state==='issued')q=[`${w} hasn’t cashed the check yet. It was mailed on ${p.date}.`,`The ${fmt(p.amount)} is still in your account, held for this payment. It isn’t lost.`,`Our team is following up with ${w}. If needed, we may cancel this check and send a new one. We’ll show any change here.`,'No action needed.'];
+ else if(p.delayed)q=[`This payment is taking longer than usual. Last update: “sent to ${w}’s bank”.`,`The money is still held for this payment.`,`Our team is tracing it with the bank. We won’t guess a date; we’ll update this page when the bank replies.`,'No action needed.'];
+ else return'';
+ return `<div class="q">What happened?</div><div>${q[0]}</div><div class="q">What does it mean for my money?</div><div>${q[1]}</div><div class="q">What happens next?</div><div>${q[2]}</div><div class="q">Do I need to do anything?</div><div><b>${q[3]}</b></div>`}
+function payV(id){
+ const p=P(id),bad=(p.state==='returned'&&!p.replacedBy)||p.state==='failed';const ent=S.entries.filter(e=>e.ref===p.ref||e.pay===p.id);
+ return `${sbar}${backBtn()}<div class="ttl">${p.who}</div><div class="sub">${p.part} · ${p.set}</div>
+ <div class="card ${bad?'badc':needs(p)?'alert':'darkc'}"><div class="mid" ${bad||needs(p)?'':'style="color:#fff"'}>${big(p.amount)}</div><div style="margin:4px 0">${chip(stat(p))}</div>${explain(p)?`<div style="font-size:14px">${explain(p)}</div>`:''}</div>
+ ${sixQ(p)}
+ <div class="sec">Step by step</div>${steps(p)}
+ <div class="sec">Details</div><div class="card kv">
+ <div class="row"><span>How it’s paid</span><span>${mname(p)}</span></div><div class="row"><span>Paid from</span><span>Settlement account ••4821</span></div>
+ <div class="row"><span>Reference</span><span class="mono">${p.ref}</span></div>${p.caseId?`<div class="row"><span>Support case</span><span class="mono">${p.caseId}</span></div>`:''}
+ ${p.replaces?`<div class="row"><span>Replaces</span><button class="link" data-pay="${p.replaces}">${P(p.replaces).ref}</button></div>`:''}${p.replacedBy?`<div class="row"><span>Re-sent as</span><button class="link" data-pay="${p.replacedBy}">${P(p.replacedBy).ref}</button></div>`:''}
+ <div class="row"><span>Last update</span><span>${S.asOf}</span></div></div>
+ ${ent.length?`<div class="sec">Records for this payment</div><div class="txc">${ent.map(e=>`<button class="tx" data-entry="${e.id}"><span><span class="t">${e.title}</span><br><span class="s">${e.date} · ${e.id}</span></span><span class="amt">${sfmt(e.amount)}</span></button>`).join('')}</div>`:''}
+ ${p.state==='awaiting'?`<button class="btn p" data-approve="${p.id}">Approve this payment</button><button class="btn" data-ask>Ask a question first</button>`:''}
+ ${p.state==='completed'&&p.method!=='fee'?`<button class="btn" data-tab="docs">See proof of payment in Documents</button>`:(['issued','sent'].includes(p.state)?`<button class="btn ghost" disabled>Proof of payment · ready when complete</button>`:'')}
+ ${bad||p.delayed?`<button class="btn p" data-msg="${p.id}">Message support about this</button>`:''}
+ <button class="btn" data-report="${p.ref}">Something doesn’t look right</button>`}
+function entryV(id){
+ const e=E(id),dep=e.kind==='deposit'&&e.status==='returned';
+ const counts=e.posted?(e.amount>0?'Yes, it’s in your account.':'Yes, it left your account.'):(e.status==='pending'?'Not yet. It counts once it arrives.':'No. It never arrived.');
+ return `${sbar}${backBtn()}<div class="ttl">${e.title}</div><div class="sub">${e.date}, 2026 · ${e.id}</div>
+ <div class="card ${dep?'badc':'darkc'}"><div class="mid" ${dep?'':'style="color:#fff"'}>${(e.amount>0?'+':'')+big(e.amount)}</div><div style="margin-top:4px">${chip(estat(e))}</div></div>
+ ${dep?`<div class="q">What happened?</div><div>Your bank sent the ${e.date} deposit back. It said there wasn’t enough money in the account (code R01).</div><div class="q">What does it mean for my money?</div><div>This ${fmt(e.amount)} was never counted, so Available hasn’t changed. Your scheduled payments are still covered.</div><div class="q">What happens next?</div><div>We won’t try again without asking you. Your next deposit is planned for Jan 1.</div><div class="q">Do I need to do anything?</div><div><b>Only if you want to add money sooner.</b></div><button class="btn p" data-ask>Choose another date</button>`:''}
+ <div class="sec">Is it counted in my balance?</div><div class="card">${counts}</div>
+ ${e.links.length?`<div class="sec">Linked records</div><div class="txc">${e.links.map(l=>{const x=E(l);return`<button class="tx" data-entry="${l}"><span><span class="t">${x.title}</span><br><span class="s">${x.date} · ${l}</span></span><span class="amt">${sfmt(x.amount)}</span></button>`}).join('')}</div>`:''}
+ ${e.pay?`<button class="link" data-pay="${e.pay}" style="margin:4px 2px 8px">Open the payment</button>`:''}
+ <div class="sec">History</div><div class="tl">${e.ev.map(v=>`<div class="d"><b>${v[1]}</b><br><small>${v[0]}</small></div>`).join('')}</div>
+ <div class="card kv"><div class="row"><span>Record ID</span><span class="mono">${e.id}</span></div><div class="row"><span>Reference</span><span class="mono">${e.ref}</span></div><div class="row"><span>Account</span><span>Settlement account ••4821</span></div></div>
+ <button class="btn" data-report="${e.id}">Something doesn’t look right</button>`}
+
+function docsList(){
+ const d=[['Settlement letter · Northway Bank','Oct 28, 2026'],['Settlement letter · Harbor Retail Credit','Nov 10, 2026'],['Settlement letter · Bluefield Card Services','Nov 12, 2026'],['Return notice · Harbor payment','Nov 24, 2026'],['Enrollment agreement','Oct 14, 2025'],['Deposit authorization (your bank)','Oct 14, 2025']];
+ S.payments.filter(p=>p.state==='completed'&&p.method!=='fee').forEach(p=>d.unshift(['Proof of payment · '+short(p.who)+' · '+p.ref,p.ev[p.ev.length-1][0]+', 2026']));return d}
+function docsV(){const d=docsList();
+ return `${sbar}<div class="ttl">Documents</div><div class="sec" style="margin-top:4px"><span><b>${d.length}</b> <span style="font-weight:400">Documents</span></span><button class="ib" aria-label="Grid view">${I('grid')}</button></div>
+ ${d.map(([n,dt])=>`<button class="card" data-doc="${n}"><b>${n}</b><div class="note" style="margin:2px 0 0">${dt}</div></button>`).join('')}
+ <button class="btn" data-ask>Upload a document</button>`}
+
+function stmtMonths(y){return y===2025?['October','November','December']:['January','February','March','April','May','June','July','August','September','October','November','December (so far)']}
+function statementsV(){const y=ui.year,m=stmtMonths(y);
+ return `${sbar}${backBtn()}<div class="ttl">Monthly Account Reports</div><div class="note" style="margin:0 0 4px">Select year</div>
+ <div class="chips">${[2025,2026].map(v=>`<button class="${y===v?'on':''}" data-year="${v}">${I('cal','style="width:15px;height:15px;vertical-align:-2px"')} ${v}</button>`).join('')}</div>
+ <div class="sec"><span><b>${m.length}</b> <span style="font-weight:400">Statements</span></span><button class="ib" aria-label="Sort">${I('sort')}</button></div>
+ ${m.slice().reverse().map(n=>`<button class="card" data-stmt="${y}-${n}" style="padding:12px 14px"><b style="text-transform:uppercase;letter-spacing:.02em">${n.replace(' (so far)','')}</b>, <span class="note">${y}${n.includes('so far')?' · in progress':''}</span></button>`).join('')}`}
+function stmtV(key){
+ const [y,mn]=key.split('-');const m=mn.replace(' (so far)','');const ab=m.slice(0,3);
+ if(!(y==='2026'&&['Nov','Dec'].includes(ab)))return `${sbar}${backBtn()}<div class="ttl">${m} ${y}</div><div class="card">In the real app this opens the PDF statement for ${m} ${y}. The demo has full detail for November and December 2026.</div>`;
+ const es=S.entries.filter(e=>e.posted&&e.date.startsWith(ab));const open=ab==='Nov'?S.opening:S.opening+S.entries.filter(e=>e.posted&&e.date.startsWith('Nov')).reduce((a,e)=>a+e.amount,0);
+ const sum=k=>es.filter(e=>k.includes(e.kind)).reduce((a,e)=>a+e.amount,0);const close=open+es.reduce((a,e)=>a+e.amount,0);
+ return `${sbar}${backBtn()}<div class="ttl">${m} ${y} statement</div><div class="sub">${ab==='Dec'?'In progress · up to '+S.asOf:'Closed'}</div>
+ <div class="card kv"><div class="row"><span>Opening balance</span><span class="amt">${fmt(open)}</span></div><div class="row"><span>Deposits</span><span class="amt">${sfmt(sum(['deposit']))}</span></div><div class="row"><span>Settlement payments</span><span class="amt">${sfmt(sum(['payment']))}</span></div><div class="row"><span>Program fees</span><span class="amt">${sfmt(sum(['fee']))}</span></div><div class="row"><span>Returns &amp; corrections</span><span class="amt">${sfmt(sum(['return','correction']))}</span></div><div class="row"><b>Closing balance</b><b class="amt">${fmt(close)}</b></div></div>
+ <div class="sec">Every record this month</div><div class="txc">${es.map(e=>`<button class="tx" data-entry="${e.id}"><span><span class="t">${e.title}</span><br><span class="s">${e.date} · ${e.id}</span></span><span class="amt">${sfmt(e.amount)}</span></button>`).join('')||'<p class="note">No completed records yet.</p>'}</div>
+ <p class="note">Only money that has fully arrived or left is on a statement. Pending deposits and payments on their way are not.</p>`}
+
+function budgetV(){const b=S.budget,ti=b.inc.reduce((a,x)=>a+x[1],0),te=b.exp.reduce((a,x)=>a+x[1],0),left=ti-te-410;const L=b.tab==='inc'?b.inc:b.exp;
+ return `${sbar}${backBtn()}<div class="ttl">Budget Tracking</div>
+ <div class="duo" style="gap:10px"><button class="card ${b.tab==='inc'?'darkc':''}" data-btab="inc" style="margin:0"><span class="k" style="font-size:13px">Monthly Income</span><br><span class="mid" style="font-size:20px;${b.tab==='inc'?'color:#fff':''}">${big(ti)}</span></button><button class="card ${b.tab==='exp'?'darkc':''}" data-btab="exp" style="margin:0"><span class="k" style="font-size:13px">Monthly Expenses</span><br><span class="mid" style="font-size:20px;${b.tab==='exp'?'color:#fff':''}">${big(te)}</span></button></div>
+ <div class="sec">${b.tab==='inc'?'Monthly Income':'Monthly Expenses'}<span class="note" style="margin:0">tap an amount to edit</span></div>
+ <div class="list">${L.map((x,i)=>`<div class="li"><span class="gr">${x[0]}</span><input class="bin" type="number" inputmode="decimal" min="0" step="1" value="${x[1]}" data-bi="${i}" aria-label="${x[0]}"></div>`).join('')}</div>
+ <div class="card ${left<0?'alert':''}"><div class="kv"><div class="row"><span>Income</span><span class="amt">${fmt(ti)}</span></div><div class="row"><span>− Expenses</span><span class="amt">${fmt(-te)}</span></div><div class="row"><span>− Settlement deposit</span><span class="amt">${fmt(-410)}</span></div><div class="row"><b>Left each month</b><b class="amt">${fmt(left)}</b></div></div>
+ ${left<0?'<div style="font-size:13.5px;margin-top:6px">Your deposit is more than what’s left. You can talk to your account manager about your deposit amount or date.</div>':''}</div>
+ <p class="note">This is just the sum of your own numbers, not financial advice. Numbers stay on this screen.</p>`}
+
+function moreV(){
+ return `${sbar}<div style="text-align:center;margin:6px 0 14px"><div class="av" style="width:74px;height:74px;font-size:26px;margin:0 auto 8px">MR</div><div style="font-weight:600;font-size:17px">Maya Rivera</div><span class="badge">Debt settlement · month 14</span></div>
+ <div class="sec" style="margin-top:6px">Account Manager</div>
+ <div class="mgr"><div class="av">PN</div><b style="flex:1">Priya Nair</b><button class="round" data-ask aria-label="Message Priya">${I('mail')}</button><button class="round" data-call aria-label="Call Priya">${I('phone')}</button></div>
+ <div class="sec">Account Settings</div><div class="list">${[['user','Personal Details'],['card','Settlement account ••4821'],['bell','Notifications']].map(([i,n])=>`<button class="li" data-ask>${I(i)}<span class="gr">${n}</span>${I('chev')}</button>`).join('')}</div>
+ <div class="sec">Help and Support</div><div class="list"><button class="li" data-go="helpv">${I('help')}<span class="gr">Support cases<div class="s">${S.cases.filter(c=>!c.status.startsWith('Resolved')).length} open</div></span>${I('chev')}</button><button class="li" data-go="glossary">${I('book')}<span class="gr">Words we use</span>${I('chev')}</button><button class="li" data-go="statements">${I('report')}<span class="gr">Monthly statements</span>${I('chev')}</button><button class="li" data-go="budget">${I('budget')}<span class="gr">Budget</span>${I('chev')}</button></div>
+ <div class="sec">App Settings</div><div class="list"><button class="li" data-ask>${I('globe')}<span class="gr">Language · English</span>${I('chev')}</button><button class="li" data-ask>${I('shield')}<span class="gr">Security &amp; Face ID</span>${I('chev')}</button></div>`}
+function helpV(){return `${sbar}${backBtn()}<div class="ttl">Support cases</div>
+ ${S.cases.map(c=>`<div class="card"><div class="row"><b>${c.title}</b><span class="mono note" style="margin:0">${c.id}</span></div><div style="font-size:13.5px;margin-top:4px">${c.status}</div><div class="note" style="margin:0">Opened ${c.opened} · updated ${c.updated}</div></div>`).join('')}
+ <div class="sec">Contact us</div><div class="card">Message your account manager in the app, or call <b>1-800-555-0142</b> (made-up number), Mon–Fri 8am–8pm ET. Your case number helps us find everything quickly.</div>`}
+function glossV(){return `${sbar}${backBtn()}<div class="ttl">Words we use</div><div class="list">${[['Available','Not kept for any payment yet'],['Kept aside','Saved for a payment you approved'],['On its way','Sent, but not finished'],['Completed','The creditor has the money'],['Returned','The other bank sent it back'],['Correction','A new record that fixes a mistake']].map(([a,b])=>`<div class="li"><b class="gr">${a}</b><span class="note" style="margin:0;text-align:right">${b}</span></div>`).join('')}</div>`}
+
+function screen(v,id){
+ return v==='home'?home():v==='debts'?debtsV():v==='tx'?txV():v==='docs'?docsV():v==='more'?moreV():v==='why'?why():v==='alerts'?alertsV():v==='debt'?debtV(id):v==='pay'?payV(id):v==='entry'?entryV(id):v==='statements'?statementsV():v==='stmt'?stmtV(id):v==='budget'?budgetV():v==='helpv'?helpV():v==='glossary'?glossV():home()}
+
+/* ---------- bank & team events ---------- */
+function ev(src,text,id){S.log.push([S.asOf.split(',')[0],src,id||'—',text])}
+function bankId(){S.evtNo++;S.lastBankEvt='EVT-'+S.evtNo;return S.lastBankEvt}
+function addEntry(o){const e=Object.assign({id:'TXN-'+(1010+S.entries.length+1),links:[],ev:[]},o);S.entries.push(e);return e}
+function newCase(t,s){S.caseNo++;const d=S.asOf.split(',')[0];const c={id:'CS-'+S.caseNo,title:t,status:s,opened:d,updated:d};S.cases.unshift(c);return c}
+function takeFee(day){const f=P('F2');if(f.state!=='scheduled')return;f.state='completed';f.ev.push([day,'Taken from your account']);addEntry({date:day,kind:'fee',title:'Program fee · Northway 2 of 3',amount:-185,status:'completed',posted:true,ref:f.ref,ev:[[day,'Fee taken with payment 2 of 3','System']]})}
+const EVENTS=[
+ {g:'Maya’s Dec 1 deposit ($410)',k:'dep_ok',l:'The deposit arrives',h:'Now counts in her balance',ok:()=>E('TXN-1010').status==='pending',run(){S.asOf='Dec 3, 8:00 AM ET';const e=E('TXN-1010');e.status='completed';e.posted=true;e.date='Dec 3';e.ev.push(['Dec 3','Deposit arrived','Bank']);ev('Bank','Deposit DEP-1201 settled (+$410)',bankId());return'Deposit arrived: Available went up by $410.'}},
+ {g:'',k:'dep_ret',l:'Her bank sends it back',h:'Not enough money in Maya’s bank (R01)',ok:()=>E('TXN-1010').status==='pending',run(){S.asOf='Dec 3, 8:00 AM ET';const e=E('TXN-1010');e.status='returned';e.ev.push(['Dec 3','Your bank sent it back (code R01: not enough money)','Bank']);ev('Bank','ACH return R01 on DEP-1201',bankId());ev('System','Funding check: scheduled payments still covered; no automatic retry');return'Deposit returned. Nothing that was counted changed.'}},
+ {g:'Bluefield check #1042 ($1,150)',k:'chk_ok',l:'Bluefield cashes the check',h:'Payment completes; debt resolved',ok:()=>P('P1').state==='issued',run(){S.asOf='Dec 4, 10:15 AM ET';const p=P('P1');p.state='completed';p.delayed=false;p.ev.push(['Dec 4','Cashed by Bluefield and cleared']);addEntry({date:'Dec 4',kind:'payment',title:'Settlement payment · Bluefield',amount:-1150,status:'completed',posted:true,ref:p.ref,pay:'P1',ev:[['Nov 26','Check mailed','System'],['Dec 4','Cashed and cleared','Bank']]});ev('Bank','Cleared item: check #1042',bankId());return'Check cleared. “On its way” went down; Available did not change. Bluefield is resolved.'}},
+ {g:'',k:'chk_slow',l:'Still not cashed after 14 days',h:'Shows “not cashed yet”; money stays held',ok:()=>P('P1').state==='issued'&&!P('P1').delayed,run(){S.asOf='Dec 10, 9:00 AM ET';P('P1').delayed=true;ev('System','Check #1042 outstanding past 14-day threshold → Delayed');newCase('Bluefield check not cashed yet','Open · following up with Bluefield');ev('Ops','Follow-up case opened');return'Marked as slow. No date is promised.'}},
+ {g:'Northway payment 2 of 3 ($620)',k:'nw_send',l:'Dec 5: payment is sent',h:'“Kept aside” → “on its way”; fee taken',ok:()=>P('P2').state==='scheduled',run(){S.asOf='Dec 5, 9:00 AM ET';const p=P('P2');p.state='sent';p.ev.push(['Dec 5','Sent to Northway’s bank']);takeFee('Dec 5');ev('System','ACH credit PAY-24-1104 sent; fee FEE-1104 posted');return'Payment sent. Not complete until the bank confirms.'}},
+ {g:'',k:'nw_fail',l:'Bank rejects it before sending',h:'Not sent; money stays kept aside',ok:()=>P('P2').state==='scheduled',run(){S.asOf='Dec 5, 9:05 AM ET';const p=P('P2');p.state='failed';p.ev.push(['Dec 5','Bank rejected it before sending','x']);p.caseId=newCase('Northway payment not sent','Open · fixing bank details').id;ev('Bank','Pre-send rejection for PAY-24-1104 (invalid account details)',bankId());return'Payment failed before leaving. No money moved.'}},
+ {g:'',k:'nw_retry',l:'Team fixes details and re-sends',h:'Recovery after a failure',ok:()=>P('P2').state==='failed',run(){S.asOf='Dec 6, 11:00 AM ET';const p=P('P2');p.state='sent';p.ev.push(['Dec 6','Details fixed. Sent to Northway’s bank']);takeFee('Dec 6');const c=S.cases.find(x=>x.id===p.caseId);if(c){c.status='Resolved · payment re-sent';c.updated='Dec 6'}ev('Ops','Bank details corrected and payment re-sent (approved by two people)');return'Re-sent. Now on its way.'}},
+ {g:'',k:'nw_slow',l:'No confirmation in time',h:'Shows “taking longer”, no made-up date',ok:()=>P('P2').state==='sent'&&!P('P2').delayed,run(){S.asOf='Dec 9, 9:00 AM ET';P('P2').delayed=true;ev('System','No settlement event for PAY-24-1104 within threshold → Delayed; trace requested');return'Marked as “taking longer”.'}},
+ {g:'',k:'nw_ok',l:'Bank confirms it arrived',h:'Payment complete; proof in Documents',ok:()=>P('P2').state==='sent',run(){S.asOf='Dec 6, 2:00 PM ET';const p=P('P2');p.state='completed';p.delayed=false;p.ev.push(['Dec 6','Completed: Northway’s bank confirmed']);addEntry({date:'Dec 6',kind:'payment',title:'Settlement payment · Northway',amount:-620,status:'completed',posted:true,ref:p.ref,pay:'P2',ev:[['Dec 5','Sent to Northway’s bank','System'],['Dec 6','Bank confirmed it arrived','Bank']]});ev('Bank','ACH settlement for PAY-24-1104',bankId());return'Completed. Proof of payment added to Documents.'}},
+ {g:'Harbor (returned payment, $480)',k:'hb_send',l:'Team re-sends with corrected details',h:'New payment, linked to the original',ok:()=>!P('P4').replacedBy,run(){S.asOf='Dec 3, 3:00 PM ET';const o=P('P4');S.payments.push({id:'P6',who:'Harbor Retail Credit',part:'Settlement 1 of 1 · re-sent',set:'SET-0207',amount:480,method:'ach',date:'Dec 3',state:'sent',ref:'PAY-24-1120',replaces:'P4',ev:[['Dec 3','Harbor’s bank details confirmed'],['Dec 3','Sent to Harbor’s bank']]});o.replacedBy='P6';const c=S.cases.find(x=>x.id==='CS-3318');c.status='In progress · new payment sent (PAY-24-1120)';c.updated='Dec 3';ev('Ops','New payment PAY-24-1120 created, linked to PAY-24-0977');return'New payment sent. The original stays in the record.'}},
+ {g:'',k:'hb_ok',l:'Harbor’s bank confirms',h:'Debt resolved; case closed',ok:()=>P('P6')&&P('P6').state==='sent',run(){S.asOf='Dec 4, 1:00 PM ET';const p=P('P6');p.state='completed';p.ev.push(['Dec 4','Completed: Harbor’s bank confirmed']);addEntry({date:'Dec 4',kind:'payment',title:'Settlement payment · Harbor (re-sent)',amount:-480,status:'completed',posted:true,ref:p.ref,pay:'P6',links:['TXN-1001'],ev:[['Dec 3','Sent','System'],['Dec 4','Bank confirmed it arrived','Bank']]});const c=S.cases.find(x=>x.id==='CS-3318');c.status='Resolved · Harbor paid';c.updated='Dec 4';ev('Bank','ACH settlement for PAY-24-1120',bankId());return'Harbor paid and resolved. Case CS-3318 closed.'}},
+ {g:'Northway payment 3 of 3 ($620)',k:'nw3',l:'Send it to Maya to approve',h:'Then approve it on the phone',ok:()=>P('P3').state==='planned',run(){const p=P('P3');p.state='awaiting';p.method='ach';p.date='Jan 5';p.ref='PAY-25-0012';p.ev.push(['Dec 2','Sent to you for approval']);ev('System','PAY-25-0012 awaiting customer approval');return'Tap the bell or Transactions › Upcoming to approve it.'}},
+ {g:'System checks',k:'dup',l:'Bank sends the same message twice',h:'Duplicate is ignored',ok:()=>true,run(){ev('Bank','Duplicate of '+S.lastBankEvt+' received — already processed, ignored',S.lastBankEvt);return'Same bank message arrived twice. Ignored; nothing changed.'}}];
+
+/* ---------- side panels & tour ---------- */
+function controls(){let h='<h2>What happens next?</h2><p class="hint">Play what the bank or our team does. Greyed-out buttons don’t apply right now.</p>',g='';
+ EVENTS.forEach(e=>{if(e.g){h+=(g?'</div>':'')+`<div class="grp"><b>${e.g}</b>`;g=e.g}h+=`<button class="ev" data-ev="${e.k}" ${e.ok()?'':'disabled'}>${e.l}<small>${e.h}</small></button>`});
+ return h+'</div><button class="reset" data-reset>Start the demo again</button>'}
+function ops(){const m=money(),t=S.opsTab;
+ let h=`<h2>Behind the scenes</h2><p class="hint">What our support team sees: the same records as Maya, plus the bank’s messages.</p><div class="otabs">${[['math','Balance math'],['ledger','All records'],['log','Event log']].map(([k,n])=>`<button class="${t===k?'on':''}" data-ot="${k}">${n}</button>`).join('')}</div>`;
+ if(t==='math')h+=`<table><tr><th>Line</th><th class="n">Amount</th></tr><tr><td>In your account (all arrived money)</td><td class="n">${fmt(m.posted)}</td></tr>${m.fl.map(p=>`<tr><td>− On its way: ${p.who} (${p.ref})</td><td class="n">${fmt(-p.amount)}</td></tr>`).join('')}${m.sl.map(p=>`<tr><td>− Kept aside: ${p.who}${p.method==='fee'?'':' · '+p.part} (${p.state})</td><td class="n">${fmt(-p.amount)}</td></tr>`).join('')}<tr class="tot"><td>= Available for new settlements</td><td class="n">${fmt(m.avail)}</td></tr><tr><td>Not counted: deposits on the way</td><td class="n">${fmt(m.pend)}</td></tr></table><p class="hint" style="margin-top:8px">Check: ${fmt(m.avail)} + ${fmt(m.set)} + ${fmt(m.fly)} = ${fmt(m.avail+m.set+m.fly)} (in account ${fmt(m.posted)}).</p>`;
+ if(t==='ledger')h+=`<div class="scroll"><table><tr><th>ID</th><th>Date</th><th>What</th><th class="n">Amount</th><th>Status</th><th>Counted?</th><th>Linked to</th></tr><tr><td class="mono">—</td><td>Nov 1</td><td>Opening balance</td><td class="n">${fmt(S.opening)}</td><td>—</td><td>Yes</td><td></td></tr>${S.entries.map(e=>`<tr><td class="mono">${e.id}</td><td class="mono">${e.date}</td><td>${e.title}<br><span class="hint mono">${e.ref}</span></td><td class="n">${sfmt(e.amount)}</td><td>${e.status}</td><td>${e.posted?'Yes':'No'}</td><td class="mono">${e.links.join(', ')}</td></tr>`).join('')}</table></div><p class="hint" style="margin-top:8px">Records are only ever added. A mistake is fixed by a new linked record, never by editing the old one.</p>`;
+ if(t==='log')h+=`<div class="log">${S.log.slice().reverse().map(l=>`<div><span class="src">${l[1]}</span><span class="hint mono">${l[0]} · ${l[2]}</span><br>${l[3]}</div>`).join('')}</div>`;
+ return h}
+const TOUR=[['Know what’s really yours','card','home'],['Every payment, step by step','tx','pay','P1'],['Problems, explained plainly','help','pay','P4'],['Debt Progress Tracker','debts','debts'],['Every Dollar, Traceable','tx','tx'],['Monthly Activity Overview','report','statements'],['Secure Document Storage','shield','docs'],['Budget Insights','budget','budget'],['Personal Support','user','more']];
+function tour(){return TOUR.map(([t,i,v,id],n)=>`<div class="tc" role="button" tabindex="0" aria-label="Open: ${t}" data-show="${n}"><h3>${t}</h3><svg class="i ic" viewBox="0 0 24 24" style="color:${['#F59E54','#F5C542','#8FB0F8','#4FD18B','#F59E54','#5AA8F5','#F5C542','#F59E54','#B794F6'][n]}">${IC[i]}</svg><div class="mini" aria-hidden="true"><div class="mscr">${screen(v,id)}</div></div></div>`).join('')}
+
+/* ---------- render & events ---------- */
+function cur(){return nav.stack[nav.stack.length-1]}
+function render(keepScroll){
+ const c=cur(),scr=$('scr'),top=scr.scrollTop;
+ scr.innerHTML=c?screen(c.v,c.id):screen(nav.tab);
+ if(keepScroll)scr.scrollTop=top;else scr.scrollTop=0;
+ $('tabs').innerHTML=[['debts','debts','Debts'],['tx','tx','Transactions'],['home','home','Home'],['docs','doc','Documents'],['more','more','More']].map(([k,i,n])=>`<button class="${nav.tab===k&&!c?'on':''}" data-tab="${k}"><span class="t">${I(i)}</span>${n}</button>`).join('');
+ $('controls').innerHTML=controls();$('ops').innerHTML=ops();
+ const sl=$('strip').scrollLeft;$('strip').innerHTML=tour();$('strip').scrollLeft=sl}
+function open(v,id){nav.stack.push({v,id});render()}
+function tab(t){nav={tab:t,stack:[]};render()}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
+document.addEventListener('click',e0=>{
+ const tc=e0.target.closest('[data-show]');const b=tc||e0.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+ if(d.show!==undefined){const[,,v,id]=TOUR[+d.show];if(['home','debts','tx','docs','more'].includes(v))tab(v);else{nav={tab:'home',stack:[{v,id}]};render()}document.querySelector('.phone').scrollIntoView({behavior:'smooth',block:'center'})}
+ else if(d.tab)tab(d.tab);else if('back' in d){nav.stack.pop();render()}
+ else if(d.pay)open('pay',d.pay);else if(d.entry)open('entry',d.entry);else if(d.debt)open('debt',d.debt);else if(d.stmt)open('stmt',d.stmt);else if(d.go)open(d.go);
+ else if(d.seg){ui.txSeg=d.seg;render(1)}else if(d.f){ui.txF=d.f;render(1)}else if(d.tog){ui[d.tog]=!ui[d.tog];render(1)}else if(d.df){ui.debtF=d.df;render(1)}else if(d.year){ui.year=+d.year;render(1)}else if(d.btab){S.budget.tab=d.btab;render(1)}
+ else if(d.ot){S.opsTab=d.ot;render(1)}
+ else if(d.approve){const p=P(d.approve);p.state='scheduled';p.ev.push(['Dec 2','Approved by you']);ev('Customer','Approved '+p.ref+' — $620 now kept aside');render(1);toast('Approved. $620 is now kept aside, so Available went down.')}
+ else if(d.doc!==undefined)toast('In the real app this opens the PDF: '+d.doc+'.');
+ else if('ask' in d)toast('In the real app this opens that screen or a message to your account manager.');
+ else if('call' in d)toast('Call Priya: 1-800-555-0142 (made-up number).');
+ else if(d.msg){toast('Message sent. Your account manager will reply in the app.');ev('Customer','Message sent about '+P(d.msg).ref);render(1)}
+ else if(d.report){const c=newCase('You asked us to check '+d.report,'Open · we’re looking into it');ev('Customer','Reported a problem on '+d.report+' (balance snapshot '+fmt(money().posted)+' saved)');nav={tab:'more',stack:[{v:'helpv'}]};render();toast('Case '+c.id+' opened. We saved what you were looking at.')}
+ else if(d.ev){const x=EVENTS.find(y=>y.k===d.ev);if(x&&x.ok()){const m=x.run();render(1);toast(m)}}
+ else if('reset' in d){reset();toast('Demo reset to Dec 2.')}});
+document.addEventListener('input',e0=>{const t=e0.target;
+ if(t.classList.contains('search')&&t.closest('#scr')){ui.q=t.value;const pos=t.selectionStart;render(1);const n=document.querySelector('#scr .search');n.focus();n.setSelectionRange(pos,pos)}
+ if(t.dataset.bi!==undefined&&t.closest('#scr')){const L=S.budget.tab==='inc'?S.budget.inc:S.budget.exp;L[+t.dataset.bi][1]=Math.max(0,parseFloat(t.value)||0);const i=t.dataset.bi;render(1);const n=document.querySelector(`#scr [data-bi="${i}"]`);n.focus();const v=n.value;n.value='';n.value=v}});
+$('tprev').onclick=()=>$('strip').scrollBy({left:-560,behavior:'smooth'});$('tnext').onclick=()=>$('strip').scrollBy({left:560,behavior:'smooth'});
+document.addEventListener('keydown',e0=>{if((e0.key==='Enter'||e0.key===' ')&&e0.target.dataset&&e0.target.dataset.show!==undefined){e0.preventDefault();e0.target.click();return}if(e0.target.closest&&e0.target.closest('#strip')){if(e0.key==='ArrowRight')$('tnext').click();if(e0.key==='ArrowLeft')$('tprev').click()}});
+function reset(){S=clone(INIT);nav={tab:'home',stack:[]};ui={txSeg:'recent',txF:'all',q:'',showSearch:false,showFilter:true,debtF:'all',year:2026};render()}
+reset();
+}
+</script>
+</body></html>

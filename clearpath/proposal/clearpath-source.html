@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>ClearPath — Mobile PFM for Debt Settlement · Product Proposal</title>
+<style>
+@page{size:A4;margin:0}
+:root{--ink:#0B1F33;--muted:#5A6878;--line:#D8DFE6;--soft:#F4F6F8;--accent:#0E7C66;--accbg:#E6F3EF;--warn:#8A5300;--warnbg:#FFF3DC;--bad:#A12C2C;--badbg:#FBEAEA;--info:#2F4F8F;--infobg:#EAF0FA}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"DejaVu Sans",sans-serif;color:var(--ink);font-size:7.5pt;line-height:1.36;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;height:297mm;padding:9mm 12mm 10mm;overflow:hidden;page-break-after:always;position:relative}
+.page:last-child{page-break-after:auto}
+.hdr{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.2px solid var(--ink);padding-bottom:1.4mm;margin-bottom:3.2mm;font-size:6.8pt;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.hdr b{color:var(--ink);letter-spacing:.06em}
+.ftr{position:absolute;left:12mm;right:12mm;bottom:4.5mm;display:flex;justify-content:space-between;font-size:6pt;color:var(--muted);border-top:.6px solid var(--line);padding-top:1.2mm}
+h1{font-size:19pt;line-height:1.1;margin:0 0 1.2mm;letter-spacing:-.01em}
+h2{font-size:10.5pt;margin:3mm 0 1.5mm;padding-left:2mm;border-left:2.4px solid var(--accent);line-height:1.15}
+h2:first-of-type{margin-top:0}
+h3{font-size:7.9pt;margin:2.2mm 0 1mm;text-transform:uppercase;letter-spacing:.04em;color:var(--accent)}
+p{margin:0 0 1.4mm}
+ul{margin:0 0 1.4mm;padding-left:3.6mm}li{margin-bottom:.5mm}
+.sub{color:var(--muted);font-size:8pt}
+.muted{color:var(--muted)}
+.small{font-size:6.6pt}
+table{width:100%;border-collapse:collapse;font-size:6.75pt;line-height:1.3;margin-bottom:1.4mm}
+th{background:var(--soft);text-align:left;font-weight:600;padding:1mm 1.3mm;border-bottom:1px solid #B9C4CF;vertical-align:bottom}
+td{padding:.9mm 1.3mm;border-bottom:.6px solid var(--line);vertical-align:top}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tot td{border-top:1.2px solid var(--ink);font-weight:700}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:4.5mm}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3.5mm}
+.g64{display:grid;grid-template-columns:1.35fr 1fr;gap:4.5mm}
+.g46{display:grid;grid-template-columns:1fr 1.35fr;gap:4.5mm}
+.box{border:.8px solid var(--line);border-radius:1.6mm;padding:2mm 2.4mm;background:#fff}
+.box.soft{background:var(--soft);border-color:var(--soft)}
+.box.acc{background:var(--accbg);border-color:#BFE0D6}
+.callout{border-left:2.4px solid var(--accent);background:var(--accbg);padding:1.8mm 2.4mm;margin:1mm 0 2mm;font-size:7.8pt}
+.lbl{display:inline-block;font-size:5.6pt;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:.2mm 1.1mm;border-radius:.8mm;vertical-align:1px;margin-right:.8mm}
+.l-asm{background:#EDE7F6;color:#4B2C83}
+.l-mock{background:var(--warnbg);color:var(--warn)}
+.l-fact{background:var(--infobg);color:var(--info)}
+.l-rec{background:var(--accbg);color:var(--accent)}
+.l-val{background:#FCE8EF;color:#8A1C47}
+.mockband{background:var(--warnbg);color:var(--warn);font-size:6.3pt;font-weight:600;padding:.8mm 2mm;border-radius:1mm;margin-bottom:1.6mm}
+.pri{display:inline-block;font-weight:700;font-size:6.2pt;padding:.1mm 1.1mm;border-radius:.8mm;border:1px solid}
+.p0{color:#fff;background:var(--ink);border-color:var(--ink)}.p1{color:var(--ink);border-color:var(--ink)}.p2{color:var(--muted);border-color:#AAB5C0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:.4mm 2mm}
+.kv b{white-space:nowrap}
+.flow{display:flex;align-items:stretch;gap:0;margin:1mm 0 2mm}
+.flow div{flex:1;border:.8px solid var(--line);background:#fff;padding:1.2mm 1.4mm;font-size:6.4pt;position:relative;margin-right:2.6mm;border-radius:1mm}
+.flow div:after{content:"›";position:absolute;right:-2.4mm;top:50%;transform:translateY(-50%);color:var(--muted);font-size:9pt}
+.flow div:last-child{margin-right:0}.flow div:last-child:after{content:""}
+.flow b{display:block;font-size:6.8pt}
+/* status chips */
+.st{display:inline-block;font-size:5.7pt;font-weight:600;padding:.1mm 1mm;border-radius:.8mm;border:.8px solid;white-space:nowrap;line-height:1.35}
+.s-ok{color:var(--accent);border-color:var(--accent);background:var(--accbg)}
+.s-pend{color:var(--info);border-color:#9DB2D8;background:var(--infobg)}
+.s-sch{color:var(--ink);border-color:#9AA7B4;background:#fff}
+.s-warn{color:var(--warn);border-color:#E3B66B;background:var(--warnbg)}
+.s-bad{color:var(--bad);border-color:#E0A1A1;background:var(--badbg)}
+.s-plan{color:var(--muted);border-color:#BFC8D1;border-style:dashed;background:#fff}
+/* phones */
+.phones{display:flex;gap:5mm;justify-content:center}
+.phwrap{display:flex;flex-direction:column;align-items:center}
+.phcap{font-size:6.8pt;font-weight:700;margin-bottom:1mm;text-align:center}
+.phcap span{display:block;font-weight:400;color:var(--muted);font-size:6.2pt}
+.phone{width:57mm;height:118mm;border:1.6px solid #1B2A3A;border-radius:6mm;padding:2.4mm 2.2mm 0;position:relative;background:#fff;overflow:hidden;font-size:6.1pt;line-height:1.3}
+.phone .sb{display:flex;justify-content:space-between;font-size:5.4pt;color:var(--muted);margin:0 1mm 1.4mm}
+.phone .ttl{font-size:8pt;font-weight:700;margin:0 .6mm 1mm}
+.phone .asof{font-size:5.4pt;color:var(--muted);margin:0 .6mm 1.4mm}
+.card{border:.8px solid var(--line);border-radius:1.4mm;padding:1.4mm 1.6mm;margin-bottom:1.4mm;background:#fff}
+.card.alert{border-color:#E3B66B;background:var(--warnbg)}
+.card.hero{border:1.2px solid var(--ink)}
+.big{font-size:13pt;font-weight:700;letter-spacing:-.01em;line-height:1.1}
+.mid{font-size:8.6pt;font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:1mm}
+.row .amt{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.li{padding:.9mm 0;border-bottom:.6px solid var(--line)}
+.li:last-child{border-bottom:0}
+.sec{font-size:5.4pt;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:1.2mm .4mm .6mm}
+.bar{display:flex;height:2.6mm;border-radius:.6mm;overflow:hidden;margin:1.2mm 0 .8mm;border:.6px solid var(--ink)}
+.bar i{display:block;height:100%}
+.leg{display:grid;grid-template-columns:auto 1fr auto;gap:.3mm 1mm;font-size:5.7pt;align-items:center}
+.sw{width:2mm;height:2mm;border:.6px solid var(--ink);display:inline-block}
+.tabbar{position:absolute;left:0;right:0;bottom:0;display:flex;border-top:.8px solid var(--line);background:#fff;padding:1.2mm 0 2mm}
+.tabbar div{flex:1;text-align:center;font-size:5.4pt;color:var(--muted)}
+.tabbar div b{display:block;font-size:7.5pt;line-height:1;margin-bottom:.4mm;font-weight:400}
+.tabbar .on{color:var(--ink);font-weight:700}
+.btn{display:block;text-align:center;border:1px solid var(--ink);border-radius:1.2mm;padding:1mm;font-weight:600;margin-top:1.2mm}
+.btn.pri2{background:var(--ink);color:#fff}
+.btn.dis{border-color:#BFC8D1;color:#9AA7B4;border-style:dashed}
+.seg{display:flex;border:.8px solid var(--ink);border-radius:1mm;overflow:hidden;margin-bottom:1.4mm}
+.seg div{flex:1;text-align:center;padding:.6mm 0;font-size:5.6pt}
+.seg .on{background:var(--ink);color:#fff;font-weight:600}
+.chips{display:flex;gap:.8mm;flex-wrap:wrap;margin-bottom:1.2mm}
+.chips span{border:.7px solid #9AA7B4;border-radius:3mm;padding:.1mm 1.4mm;font-size:5.4pt}
+.chips span.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.search{border:.8px solid #9AA7B4;border-radius:1.2mm;padding:.8mm 1.4mm;color:var(--muted);margin-bottom:1.2mm;font-size:5.8pt}
+.tl{margin:.6mm 0 1mm .6mm}
+.tl div{position:relative;padding:0 0 1.1mm 3.4mm;font-size:5.8pt}
+.tl div:before{content:"";position:absolute;left:.4mm;top:.7mm;width:1.6mm;height:1.6mm;border-radius:50%;border:.8px solid var(--ink);background:#fff}
+.tl div.d:before{background:var(--ink)}
+.tl div:after{content:"";position:absolute;left:1.15mm;top:2.5mm;bottom:-.2mm;border-left:.7px solid #9AA7B4}
+.tl div:last-child:after{display:none}
+.tl div.x:before{border-color:var(--bad);background:var(--bad)}
+.q{font-weight:700;font-size:5.9pt;margin-top:1mm}
+.ann{font-size:6.3pt;color:var(--ink);width:36mm}
+.ann ol{padding-left:3.4mm;margin:0}
+.ann li{margin-bottom:1.1mm}
+.n{display:inline-block;width:3mm;height:3mm;border-radius:50%;background:var(--accent);color:#fff;font-size:4.8pt;font-weight:700;text-align:center;line-height:3mm;vertical-align:.2mm;margin-right:.4mm}
+.ac{font-size:6.45pt}
+.ac i{font-style:normal;font-weight:700;color:var(--accent)}
+.req td{padding:1mm 1.2mm}
+.trace td:nth-child(-n+2){white-space:nowrap}
+svg text{font-family:Inter,"DejaVu Sans",sans-serif}
+</style></head><body>
+<!-- ============ PAGE 1 ============ -->
+<section class="page">
+<div class="hdr"><b>ClearPath · Product proposal</b><span>1 · Summary</span></div>
+
+<h1>ClearPath</h1>
+<div class="sub" style="margin-bottom:1.6mm">A mobile app view that helps people in a debt settlement program understand their savings and payments &nbsp;·&nbsp; Abhinav Chaudhary &nbsp;·&nbsp; November 2026</div>
+<div class="callout" style="font-size:7.4pt;margin-top:0"><b>Try the working prototype:</b> <a href="https://claude.ai/artifact/4RsbhMmFK1U31xCRQgGFoB" style="color:var(--accent);font-weight:700">https://claude.ai/artifact/4RsbhMmFK1U31xCRQgGFoB</a>. Use the phone like a customer, and press buttons to play what the bank does: a deposit arrives, a check is cashed, a payment comes back, and so on.</div>
+
+<div class="g64">
+<div>
+<h2>Summary</h2>
+<ul>
+<li><b>The problem.</b> Customers save money every month into a special account. They see one total, but part of it is already promised to a creditor, part is on its way, and part hasn't arrived yet. They can't tell how much is really free, or whether a payment actually reached the creditor.</li>
+<li><b>Who has it.</b> People enrolled in the program who are saving and have at least one deal agreed with a creditor. They mostly use their phones and are often under money stress, so a misunderstanding costs them a lot.</li>
+<li><b>Our idea.</b> Show money by how certain it is: <i>available</i>, <i>kept for a payment</i>, <i>on its way</i> and <i>not arrived yet</i>. Show every payment step by step, in a way that fits how it is paid (bank transfer, check or wire). When something goes wrong, explain it in plain words. Keep a record of every money movement that can never be secretly changed.</li>
+<li><b>What customers get</b> <span class="lbl l-asm">our guess</span> Fewer "where is my money?" moments, early warning when something fails, and more confidence to stay in the program.</li>
+<li><b>What the business gets</b> <span class="lbl l-asm">our guess</span> Fewer support calls, and faster answers because customers and staff see the same records. Problems are caught before they put a deal at risk.</li>
+<li><b>Why it matters.</b> Trust in how we handle their money may help customers finish the program. We will test this first.</li>
+</ul>
+
+<h2>Problem statement</h2>
+<div class="callout">People in a debt settlement program <b>can't easily tell how much of their savings they can rely on, or whether a payment really reached the creditor.</b> This is because one balance mixes money that has arrived, money that is promised and money that is moving. Bank transfers, checks and wires also update at different speeds and can come back later. <b>As a result</b>, customers feel anxious, call support, change their deposits by mistake, and sometimes lose a deal because a problem was noticed too late.</div>
+
+<h2>The customer's goal (job to be done)</h2>
+<p><b>"When I check my savings, I want to see what's kept aside, what's moving and what needs me, so I can stay on track to clear my debts without surprises."</b></p>
+<div class="kv small">
+<b>Practical</b><span>Know how much is free, and whether each payment is truly finished.</span>
+<b>Emotional</b><span>Feel in control and not judged. No nasty surprises.</span>
+<b>Trust</b><span>Be able to check any money movement with a reference number, and see every correction openly.</span>
+</div>
+</div>
+
+<div>
+<h2>Name</h2>
+<table>
+<tr><th>Option</th><th>Why / why not</th></tr>
+<tr><td><b>ClearPath</b> ✓</td><td>Simple and calm, and suggests a clear way out of debt. <b>Chosen.</b></td></tr>
+<tr><td>SettleView</td><td>"Settle" is jargon for new customers.</td></tr>
+<tr><td>FundTrail</td><td>Sounds like a back-office tool.</td></tr>
+</table>
+
+<h2>Who it's for</h2>
+<p><b>Main users:</b> customers 3–36 months into the program who save regularly and have at least one deal agreed. <b>Also:</b> support and operations staff, who look at the same records to answer questions.</p>
+<p><b>Goal.</b> Any customer can answer <i>"What's mine? What's moving? What needs me?"</i> in under 10 seconds, and any money movement can be traced from start to finish.</p>
+<p><b>Promise.</b> Honest balances, payment updates you can trust, and problems explained before you have to ask.</p>
+
+<h2>Example customer <span class="lbl l-mock">made up</span></h2>
+<div class="box soft small">
+<b>Maya R., 41, pharmacy technician (paid hourly, shifts vary).</b> She joined the program 14 months ago with three credit debts. $410 is taken from her bank account on the 1st of each month. She has deals with all three creditors: one is being paid by check, one in three bank transfers, and one payment came back. She checks her money on breaks and calls support when unsure ("Has the check been cashed?"). <b>Her worries:</b> a failed payment cancelling a deal, and the monthly deposit hitting in a low-pay week. <b>What she needs:</b> one number she can trust, her next payment, and proof that a payment was made.
+</div>
+</div>
+</div>
+
+<h2>Story used in this proposal <span class="lbl l-mock">made up · "today" = Dec 2, 2026</span></h2>
+<div class="flow">
+<div><b>1 · Joins</b>Oct 2025: Maya enrols three debts.</div>
+<div><b>2 · Saves</b>$410 a month goes into her settlement account.</div>
+<div><b>3 · Grows</b>Savings build while deals are agreed.</div>
+<div><b>4 · Deals</b>Bluefield, Northway and Harbor agree.</div>
+<div><b>5 · Next</b>Northway payment 2 of 3: $620 on Dec 5.</div>
+<div><b>6 · Checks</b>Bluefield check mailed Nov 26, not cashed yet.</div>
+<div><b>7 · Problem</b>Harbor's bank sent back a $480 payment.</div>
+<div><b>8 · Impact</b>The $480 is back, kept for Harbor.</div>
+<div><b>9 · Fixed</b>She follows case CS-3318 until it's re-sent.</div>
+</div>
+
+<h2>What we assumed <span class="lbl l-asm">not confirmed facts · to check first</span></h2>
+<div class="g2" style="gap:4mm"><table><tr><th style="width:8%">#</th><th>Assumption</th></tr><tr><td>A1</td><td><b>Program.</b> The customer owns a settlement account at a partner bank. We send payments for them under their agreement. The customer approves each deal before payments are scheduled.</td></tr><tr><td>A2</td><td><b>Account set-up.</b> There is one bank account. Money "kept for" each deal or fee is a label in our records, not a separate bank account.</td></tr><tr><td>A3</td><td><b>Deposits.</b> Money is taken from the customer's own bank account each month (ACH). Their bank can send it back, e.g. if there isn't enough money.</td></tr><tr><td>A4</td><td><b>Payments.</b> Creditors are paid by bank transfer (ACH), check or wire, depending on what each creditor accepts.</td></tr></table><table><tr><th style="width:8%">#</th><th>Assumption</th></tr><tr><td>A5</td><td><b>Fees.</b> Program fees are charged only after a deal is agreed, alongside each payment. All amounts are made up.</td></tr><tr><td>A6</td><td><b>Data.</b> The bank sends us updates (live and in a daily file). Our own record of every money movement, which can only be added to, is what the app shows. It is checked against the bank daily.</td></tr><tr><td>A7</td><td><b>Timing.</b> All timings are typical, not promised. Exact times must be confirmed with each bank.</td></tr><tr><td>A8</td><td><b>Scope.</b> ClearPath explains what is happening. It gives no legal, tax or financial advice.</td></tr></table></div>
+<div class="small muted">Labels: <span class="lbl l-mock">made-up data</span> <span class="lbl l-asm">assumption</span> <span class="lbl l-fact">general fact, to double-check</span> <span class="lbl l-rec">our recommendation</span> <span class="lbl l-val">question to answer</span></div>
+
+<div class="ftr"><span>All names, companies, amounts and IDs are made up.</span><span>1 / 8</span></div>
+</section>
+
+<!-- ============ PAGE 2 ============ -->
+<section class="page">
+<div class="hdr"><b>ClearPath · Product proposal</b><span>2 · Customer problems &amp; how the money works</span></div>
+
+<h2>Customer problems (most serious first)</h2>
+<table>
+<tr><th style="width:3%">#</th><th style="width:17%">What customers say</th><th style="width:22%">Why it happens</th><th style="width:19%">What it causes</th><th style="width:15%">What they do today <span class="lbl l-asm">assumed</span></th><th>How we can help</th></tr>
+<tr><td>1</td><td><b>"Is this money mine to count on?"</b></td><td>One balance mixes arrived, promised and moving money.</td><td>They count money twice, or change deposits by mistake.</td><td>Call support; keep their own spreadsheet.</td><td>Show "Available" first, with a breakdown that always adds up.</td></tr>
+<tr><td>2</td><td><b>"Did the creditor actually get paid?"</b></td><td>"Sent" is shown as "paid". A mailed check isn't paid until it's cashed.</td><td>Worry, repeat calls, arguments with creditors.</td><td>Call support or the creditor.</td><td>Step-by-step status that fits how it was paid, with reference numbers.</td></tr>
+<tr><td>3</td><td><b>"I found out too late."</b></td><td>Problems are handled behind the scenes and shared late.</td><td>A deadline is missed and the deal is lost.</td><td>Nothing they can do.</td><td>A clear problem screen, plus a support case opened automatically.</td></tr>
+<tr><td>4</td><td><b>"My balance changed and I don't know why."</b></td><td>Fixes overwrite old records or appear with no reason.</td><td>Loss of trust; complaints.</td><td>Complaint calls.</td><td>Fixes appear as new, linked records. Nothing is overwritten.</td></tr>
+<tr><td>5</td><td><b>"Will my deposit go through?"</b></td><td>A deposit can still be sent back after it shows up.</td><td>Fear of overdraft; not enough money for a payment.</td><td>Watch their own bank app.</td><td>Show the deposit with its date, and what happens if it fails.</td></tr>
+</table>
+
+<h2>How the account is organised <span class="lbl l-asm">the model we chose</span></h2>
+<div class="g46">
+<div>
+<svg viewBox="0 0 300 180" width="100%">
+ <rect x="60" y="4" width="180" height="34" rx="4" fill="#0B1F33"/>
+ <text x="150" y="18" fill="#fff" font-size="8.5" font-weight="700" text-anchor="middle">Settlement account at the bank</text>
+ <text x="150" y="31" fill="#fff" font-size="8" text-anchor="middle">In your account: $5,240.00</text>
+ <line x1="150" y1="38" x2="150" y2="50" stroke="#0B1F33"/>
+ <line x1="30" y1="50" x2="270" y2="50" stroke="#0B1F33"/>
+ <g font-size="7">
+ <line x1="30" y1="50" x2="30" y2="58" stroke="#0B1F33"/><rect x="2" y="58" width="56" height="44" rx="3" fill="#E6F3EF" stroke="#0E7C66"/>
+ <text x="30" y="69" text-anchor="middle" font-weight="700">Available</text><text x="30" y="79" text-anchor="middle">free to use</text><text x="30" y="92" text-anchor="middle" font-weight="700">$2,805</text>
+ <line x1="90" y1="50" x2="90" y2="58" stroke="#0B1F33"/><rect x="62" y="58" width="56" height="44" rx="3" fill="#fff" stroke="#0B1F33"/>
+ <text x="90" y="69" text-anchor="middle" font-weight="700">Kept for</text><text x="90" y="79" text-anchor="middle">Northway</text><text x="90" y="92" text-anchor="middle" font-weight="700">$620</text>
+ <line x1="150" y1="50" x2="150" y2="58" stroke="#0B1F33"/><rect x="122" y="58" width="56" height="44" rx="3" fill="#fff" stroke="#0B1F33"/>
+ <text x="150" y="69" text-anchor="middle" font-weight="700">Kept for</text><text x="150" y="79" text-anchor="middle">Harbor (resend)</text><text x="150" y="92" text-anchor="middle" font-weight="700">$480</text>
+ <line x1="210" y1="50" x2="210" y2="58" stroke="#0B1F33"/><rect x="182" y="58" width="56" height="44" rx="3" fill="#fff" stroke="#0B1F33"/>
+ <text x="210" y="69" text-anchor="middle" font-weight="700">Kept for</text><text x="210" y="79" text-anchor="middle">Program fees</text><text x="210" y="92" text-anchor="middle" font-weight="700">$185</text>
+ <line x1="270" y1="50" x2="270" y2="58" stroke="#0B1F33"/><rect x="242" y="58" width="56" height="44" rx="3" fill="#EAF0FA" stroke="#2F4F8F"/>
+ <text x="270" y="69" text-anchor="middle" font-weight="700">On its way</text><text x="270" y="79" text-anchor="middle">Bluefield check</text><text x="270" y="92" text-anchor="middle" font-weight="700">$1,150</text>
+ </g>
+ <text x="150" y="114" font-size="7" text-anchor="middle" fill="#5A6878">Parts of one balance: 2,805+620+480+185+1,150 = 5,240</text>
+ <rect x="62" y="124" width="176" height="30" rx="3" fill="#fff" stroke="#2F4F8F" stroke-dasharray="3 2"/>
+ <text x="150" y="136" font-size="7.5" text-anchor="middle" font-weight="700" fill="#2F4F8F">Deposit on the way +$410 (Dec 1)</text>
+ <text x="150" y="147" font-size="7" text-anchor="middle" fill="#2F4F8F">Not counted until it arrives</text>
+ <line x1="150" y1="124" x2="150" y2="104" stroke="#2F4F8F" stroke-dasharray="2 2" marker-end="url(#a)"/>
+ <defs><marker id="a" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#2F4F8F"/></marker></defs>
+ <text x="150" y="170" font-size="7" text-anchor="middle" fill="#5A6878">Planned, unapproved payments (Northway 3 of 3) have nothing kept aside.</text>
+</svg>
+</div>
+<div>
+<table>
+<tr><th style="width:26%">Word in the app</th><th>What it means</th><th style="width:13%">In the account?</th><th style="width:12%">Free to use?</th></tr>
+<tr><td><b>In your account</b></td><td>Money that has fully arrived, at the time shown.</td><td>Yes</td><td>Partly</td></tr>
+<tr><td><b>Deposit on the way</b></td><td>Money requested from the customer's bank that hasn't arrived yet.</td><td>No</td><td>No</td></tr>
+<tr><td><b>On its way</b></td><td>A payment that has been sent but isn't finished: a bank transfer not yet confirmed, or a check not yet cashed. The money is still in the account.</td><td>Yes</td><td>No</td></tr>
+<tr><td><b>Kept for upcoming payments</b></td><td>Money saved for payments and fees the customer approved, and for payments that came back and will be sent again.</td><td>Yes</td><td>No</td></tr>
+<tr><td><b>Available</b></td><td>In your account, minus on its way, minus kept for payments.</td><td>Yes</td><td>Yes</td></tr>
+<tr><td><b>Completed</b></td><td>The bank confirms the creditor has the money. It leaves the account.</td><td>Leaves</td><td>—</td></tr>
+<tr><td><b>Updated at</b></td><td>When the numbers were last refreshed. Shown with every balance.</td><td colspan="2">Always shown</td></tr>
+</table>
+</div>
+</div>
+<p class="small muted"><span class="lbl l-val">to check</span> Programs and banks may use different words or timing. For example, some banks take money out when a transfer is sent, not when it arrives. Finance, operations, engineering and the bank must agree these rules before we build.</p>
+
+<div class="g2">
+<div>
+<h2>How the numbers are worked out</h2>
+<div class="box soft small">
+<b>In your account</b> = all money that arrived − all money that left. Returns and fixes are added as <i>new</i> records.<br>
+<b>Available</b> = In your account − On its way − Kept for upcoming payments.<br>
+<b>Deposits on the way</b> are shown separately and never counted as Available until they arrive.<br>
+<b>Payment failed</b> (it never left): the money goes back to being kept for that creditor.<br>
+<b>Payment returned</b> (it left, then came back): the returned money is added as a new record and kept for that creditor until we send it again.<br>
+<b>Fixing a mistake</b>: we add a new record that cancels it out. The old record is never edited.
+</div>
+<h3>Which number comes first <span class="lbl l-rec">recommendation</span></h3>
+<p class="small"><b>The biggest number on screen is "Available for new settlements", not the total.</b> It honestly answers "what can I count on?". The total is shown just below it, in a bar that always adds up. Deposits on the way sit outside the bar. <i>Trade-off:</i> the big number is smaller than the total, which may surprise people at first. The bar explains it, and we will test that people understand it.</p>
+</div>
+<div>
+<h2>Example numbers <span class="lbl l-mock">made up</span></h2>
+<div class="mockband">Made-up figures for this assignment only. As of Dec 2, 2026, 9:40 AM ET.</div>
+<table>
+<tr><th>Line</th><th class="num">Amount</th></tr>
+<tr><td>In your account (includes the $480 Harbor money that came back on Nov 24)</td><td class="num">$5,240.00</td></tr>
+<tr><td>− On its way: Bluefield check #1042, mailed Nov 26, not cashed yet</td><td class="num">−1,150.00</td></tr>
+<tr><td>− Kept aside: Northway payment 2 of 3 (bank transfer, Dec 5)</td><td class="num">−620.00</td></tr>
+<tr><td>− Kept aside: Harbor, to be sent again after it came back</td><td class="num">−480.00</td></tr>
+<tr><td>− Kept aside: program fee due with Northway payment 2 (Dec 5)</td><td class="num">−185.00</td></tr>
+<tr class="tot"><td>= Available for new settlements</td><td class="num">$2,805.00</td></tr>
+<tr><td class="muted">Not counted: deposit on the way (requested Dec 1)</td><td class="num muted">+410.00</td></tr>
+<tr><td class="muted">Available if that deposit arrives</td><td class="num muted">$3,215.00</td></tr>
+<tr><td class="muted">Not kept aside yet: Northway 3 of 3, planned for about Jan 5 (not approved)</td><td class="num muted">$620.00</td></tr>
+</table>
+<p class="small muted">Check: 2,805 + 620 + 480 + 185 + 1,150 = 5,240. Nothing is counted twice. Money on the way in, and planned payments, are left out of every total.</p>
+</div>
+</div>
+
+<div class="ftr"><span>Made-up data is labelled and adds up. Definitions need sign-off from finance and the bank.</span><span>2 / 8</span></div>
+</section>
+
+<!-- ============ PAGE 3 ============ -->
+<section class="page">
+<div class="hdr"><b>ClearPath · Product proposal</b><span>3 · Payment types &amp; payment status</span></div>
+
+<h2>Bank transfers, checks and wires work differently, so the app treats them differently</h2>
+<table>
+<tr><th style="width:15%"></th><th style="width:28%">Bank transfer (ACH)</th><th style="width:28%">Check</th><th>Wire</th></tr>
+<tr><td><b>How it moves</b> <span class="lbl l-fact">fact</span></td><td>Sent in batches through the US ACH network. Usually arrives the next business day; same-day options exist.</td><td>Printed and mailed. Only finished when the creditor deposits it and it clears.</td><td>Sent one by one, usually the same day during bank hours.</td></tr>
+<tr><td><b>When is it "done"?</b></td><td>When the bank confirms it. <b>But</b> it can still be sent back afterwards.</td><td>When it is <b>cashed and cleared</b>. Mailed does <i>not</i> mean paid.</td><td>When the bank confirms with a reference number. Usually final.</td></tr>
+<tr><td><b>What can go wrong later</b> <span class="lbl l-fact">fact</span></td><td>Most returns (e.g. R01 not enough money, R03 account not found) come within about 2 business days. Some returns on money taken from a customer's account can come up to 60 days later, which matters for deposits.</td><td>It may not be cashed for weeks, or may get lost. It can be cancelled and a new one sent. Banks usually don't have to pay checks older than 6 months.</td><td>Rejected if the details are wrong. Getting it back needs the other bank's help and isn't guaranteed.</td></tr>
+<tr><td><b>How to trace it</b></td><td>ACH trace number, return code</td><td>Check number, mail tracking if any, bank's cleared-check data</td><td>Wire reference number</td></tr>
+<tr><td><b>What the app does</b> <span class="lbl l-rec">rec.</span></td><td>Says "Completed" only after the bank confirms. Keeps the payment linked, so a later return shows on the same screen. Deposits stay "on the way" until they arrive.</td><td>Shows Mailed → Cashed → Cleared. Keeps the money held until cleared. Says "not cashed yet" after a set time, and the team can cancel and resend.</td><td>Shows "Sent" until confirmed, then "Completed" with the reference. Never promises to get money back.</td></tr>
+</table>
+<p class="small muted"><span class="lbl l-fact">general facts</span> about US payments, to be double-checked with the partner bank. The exact rules the app uses must come from our agreements with the bank.</p>
+
+<h2>Payment statuses the customer sees <span class="lbl l-val">to agree with the bank and operations</span></h2>
+<table>
+<tr><th style="width:12%">Status</th><th style="width:25%">What it means</th><th style="width:31%">What the customer reads</th><th style="width:20%">What happens next</th><th>Applies to</th></tr>
+<tr><td><span class="st s-plan">○ Planned</span></td><td>Part of the plan; not approved or scheduled yet.</td><td>"Planned for around Jan 5. No money is kept aside yet."</td><td>Sent to the customer to approve.</td><td>All</td></tr>
+<tr><td><span class="st s-warn">! Needs your OK</span></td><td>The customer must approve it (assumption A1).</td><td>"Please review and approve this payment to keep your deal on track."</td><td>Customer approves or asks a question.</td><td>All</td></tr>
+<tr><td><span class="st s-sch">◷ Scheduled</span></td><td>Approved with a date; money kept aside.</td><td>"Scheduled for Dec 5. $620 is kept aside for it."</td><td>Sent on that date.</td><td>All</td></tr>
+<tr><td><span class="st s-pend">→ On its way</span></td><td>Sent to the bank, or check mailed.</td><td>"Sent to Northway's bank on Dec 5. Not finished yet."</td><td>Wait for the bank.</td><td>All</td></tr>
+<tr><td><span class="st s-ok">✓ Completed</span></td><td>The bank confirms the creditor has the money, or the check cleared.</td><td>"Completed Dec 6. Reference PAY-24-1104."</td><td>Proof of payment is ready.</td><td>All</td></tr>
+<tr><td><span class="st s-warn">⧗ Taking longer</span></td><td>No bank update in the expected time. Added on top of the last known status.</td><td>"Taking longer than usual. Last update: sent on Dec 5."</td><td>Team traces it and updates the customer.</td><td>All</td></tr>
+<tr><td><span class="st s-bad">✕ Not sent</span></td><td>Rejected before any money left.</td><td>"This payment couldn't be sent. Your $620 is still kept for Northway."</td><td>Team fixes it and sends again.</td><td>All</td></tr>
+<tr><td><span class="st s-bad">↩ Returned</span></td><td>Sent, then the other bank sent it back.</td><td>"Harbor's bank sent this payment back. Your $480 is back and kept for Harbor."</td><td>Team fixes details and sends again.</td><td>Mainly bank transfers</td></tr>
+<tr><td><span class="st s-bad">↺ Reversed</span></td><td>We undid it (mistake, recall, cancelled check). A new linked record is added.</td><td>"We reversed this payment because [reason]. See the linked record."</td><td>A new payment if needed.</td><td>All (checks: cancelled)</td></tr>
+<tr><td><span class="st s-plan">— Cancelled</span></td><td>Stopped before it was sent; money freed up.</td><td>"Cancelled on Dec 3. $620 is available again."</td><td>Nothing.</td><td>All</td></tr>
+</table>
+<p class="small muted">Every status has an icon <i>and</i> words, so it never depends on colour alone. "Taking longer" sits on top of the last known status; it doesn't replace it.</p>
+
+<h2>How a payment moves from one status to the next <span class="lbl l-rec">proposed</span></h2>
+<svg viewBox="0 0 590 176" width="100%">
+ <defs><marker id="m" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#0B1F33"/></marker>
+ <marker id="r" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#A12C2C"/></marker></defs>
+ <g font-size="8" text-anchor="middle">
+ <text x="4" y="30" font-size="8" font-weight="700" text-anchor="start">Normal path →</text>
+ <rect x="4" y="40" width="62" height="24" rx="4" fill="#fff" stroke="#8A97A5" stroke-dasharray="3 2"/><text x="35" y="55">Planned</text>
+ <rect x="80" y="40" width="80" height="24" rx="4" fill="#FFF3DC" stroke="#E3B66B"/><text x="120" y="55">Needs your OK</text>
+ <rect x="174" y="40" width="62" height="24" rx="4" fill="#fff" stroke="#0B1F33"/><text x="205" y="55">Scheduled</text>
+ <rect x="250" y="40" width="74" height="24" rx="4" fill="#EAF0FA" stroke="#2F4F8F"/><text x="287" y="51">Sent / mailed</text><text x="287" y="60" font-size="6.3" fill="#5A6878">check mailed</text>
+ <rect x="338" y="40" width="74" height="24" rx="4" fill="#EAF0FA" stroke="#2F4F8F"/><text x="375" y="51">Processing</text><text x="375" y="60" font-size="6.3" fill="#5A6878">check not cashed</text>
+ <rect x="426" y="40" width="94" height="24" rx="4" fill="#E6F3EF" stroke="#0E7C66"/><text x="473" y="51" font-weight="700">Completed</text><text x="473" y="60" font-size="6.3" fill="#5A6878">bank confirms / check clears</text>
+ <line x1="66" y1="52" x2="79" y2="52" stroke="#0B1F33" marker-end="url(#m)"/><line x1="160" y1="52" x2="173" y2="52" stroke="#0B1F33" marker-end="url(#m)"/>
+ <line x1="236" y1="52" x2="249" y2="52" stroke="#0B1F33" marker-end="url(#m)"/><line x1="324" y1="52" x2="337" y2="52" stroke="#0B1F33" marker-end="url(#m)"/>
+ <line x1="412" y1="52" x2="425" y2="52" stroke="#0B1F33" marker-end="url(#m)"/>
+ <rect x="342" y="6" width="66" height="18" rx="4" fill="#FFF3DC" stroke="#E3B66B"/><text x="375" y="18">Taking longer</text>
+ <line x1="375" y1="40" x2="375" y2="25" stroke="#8A5300" stroke-dasharray="2 2"/>
+ <text x="440" y="18" font-size="6.5" fill="#8A5300" text-anchor="start">shown on top of the last known status</text>
+ <rect x="174" y="104" width="62" height="22" rx="4" fill="#fff" stroke="#8A97A5"/><text x="205" y="118">Cancelled</text>
+ <line x1="205" y1="64" x2="205" y2="103" stroke="#8A97A5" marker-end="url(#m)"/>
+ <rect x="268" y="104" width="62" height="22" rx="4" fill="#FBEAEA" stroke="#A12C2C"/><text x="299" y="118">Not sent</text>
+ <line x1="292" y1="64" x2="297" y2="103" stroke="#A12C2C" marker-end="url(#r)"/>
+ <path d="M268,110 C252,104 240,84 224,66" fill="none" stroke="#A12C2C" stroke-dasharray="3 2" marker-end="url(#r)"/>
+ <text x="246" y="98" font-size="6.5" fill="#A12C2C" text-anchor="end">resend</text>
+ <rect x="436" y="104" width="58" height="22" rx="4" fill="#FBEAEA" stroke="#A12C2C"/><text x="465" y="118">Returned</text>
+ <line x1="465" y1="64" x2="465" y2="103" stroke="#A12C2C" marker-end="url(#r)"/>
+ <rect x="514" y="104" width="62" height="22" rx="4" fill="#fff" stroke="#0B1F33"/><text x="545" y="118">Reversed</text>
+ <line x1="500" y1="64" x2="538" y2="103" stroke="#0B1F33" marker-end="url(#m)"/>
+ <text x="587" y="138" font-size="6.5" fill="#5A6878" text-anchor="end">check: cancelled → new check</text>
+ <path d="M440,126 C390,166 175,166 162,128 C156,104 166,80 178,67" fill="none" stroke="#A12C2C" stroke-dasharray="3 2" marker-end="url(#r)"/>
+ <text x="300" y="172" font-size="6.5" fill="#A12C2C">Came back: money kept aside → sent again as a new payment (the old record stays, linked)</text>
+ </g>
+</svg>
+<p class="small"><b>Rules.</b> A payment can only move along the arrows. For example, a completed payment can't go back to "on its way"; the system refuses and logs any such update. If bank updates arrive in the wrong order, they wait until the missing ones arrive or the daily check fills the gap. Every change is saved with the time, where it came from (bank, daily check or a team member) and who did it.</p>
+
+<div class="ftr"><span>Timings are typical, not promised. The exact rules come from our bank agreements.</span><span>3 / 8</span></div>
+</section>
+
+<!-- ============ PAGE 4 ============ -->
+<section class="page">
+<div class="hdr"><b>ClearPath · Product proposal</b><span>4 · Customer journey &amp; key screens</span></div>
+
+<h2>Customer journey: from "how much do I have?" to "what happened to this payment?"</h2>
+<table>
+<tr><th style="width:3%">#</th><th style="width:15%">Step</th><th style="width:17%">What the customer wants</th><th style="width:10%">Screen</th><th style="width:21%">What they need to see</th><th style="width:16%">What could go wrong</th><th>How the app helps</th></tr>
+<tr><td>1–2</td><td>Open the app → Home</td><td>Quick reassurance</td><td>Home</td><td>Available, total, update time, alerts</td><td>An old or unexplained number</td><td>Shows the update time; alert first if there is one</td></tr>
+<tr><td>3</td><td>Read the breakdown</td><td>Know what's free and what's promised</td><td>Home</td><td>Available, kept aside, on its way, on the way in</td><td>Thinking the total is all free</td><td>Available is the big number; the bar adds up to the total</td></tr>
+<tr><td>4–5</td><td>See upcoming payments → pick one</td><td>Know what's next</td><td>Payments</td><td>Creditor, amount, date, how it's paid, status</td><td>Mixing up "planned" and "scheduled"</td><td>Grouped by status; "no money kept aside yet"</td></tr>
+<tr><td>6–7</td><td>Payment details</td><td>"Is it really paid?"</td><td>Payment detail</td><td>Steps done and not done, references, last update</td><td>Reading "sent" as "done"</td><td>Unfinished steps are clearly shown</td></tr>
+<tr><td>8–9</td><td>Activity → check a record</td><td>Make sure a money movement is right</td><td>Activity</td><td>Type, status, linked records, IDs</td><td>Can't find it; no reference</td><td>Filters, search by ID, links both ways</td></tr>
+<tr><td>10–11</td><td><b>Something goes wrong</b></td><td>"What does it mean for my money?"</td><td>Problem screen</td><td>What happened, when, money impact, next step</td><td>Panic; confusing bank codes</td><td>Four plain-language questions answered</td></tr>
+<tr><td>12–13</td><td>Act, or follow the fix</td><td>Know if they need to do anything</td><td>Problem → Help</td><td>"Action needed?" yes or no; case status</td><td>Having to explain again to support</td><td>Case opened with all references attached</td></tr>
+</table>
+<div class="g64" style="gap:4mm">
+<div class="small"><b>The make-or-break moment is step 10, the first time something goes wrong.</b> If Maya first hears about a returned payment from a creditor's letter, we have failed, even if every balance was right. So the problem screen starts with what it means for her money and whether she needs to act, and it never promises dates we can't keep. <b>Keeping it calm:</b> one big number, plain words, at most one alert at the top, red only when money is at risk, and a respectful, non-judging tone.</div>
+<div class="box soft small"><b>Navigation (4 tabs).</b> <b>Home</b> for the quick answer. <b>Payments</b> by creditor and status. <b>Activity</b> for every record, with search and filters. <b>Help</b> for cases, contact and a glossary. <i>Why:</i> it suits both a 10-second check and a deeper look, with nothing extra. Joining and accepting deals stay in the existing flows.</div>
+</div>
+
+<h2>Screens 1–2 <span class="lbl l-mock">made-up data from page 2</span> <span class="small muted" style="font-weight:400">· clickable version in the prototype</span></h2>
+<div class="phones" style="justify-content:space-between;align-items:flex-start">
+
+<div class="ann"><b>Screen 1: Home</b><ol>
+<li>The alert sits above the balances so a problem is never missed. It is amber, not red, because Maya's money is safe.</li>
+<li><b>The big number</b> is "Available for new settlements", with a one-line meaning.</li>
+<li>Below it: the total, and a bar that always adds up (2,805 + 1,285 + 1,150 = 5,240).</li>
+<li>The deposit on the way sits <i>outside</i> the bar and says "not counted yet".</li>
+<li>Then the next payment and recent activity. Each status has an icon and words.</li>
+</ol></div>
+
+<div class="phwrap"><div class="phcap">1 · Home</div>
+<div class="phone">
+<div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+<div class="ttl">Hi Maya</div>
+<div class="asof">Updated Dec 2, 9:40 AM ET ↻</div>
+<div class="card alert"><span class="n">1</span><b>A payment to Harbor was returned.</b> Your $480 is back and set aside for Harbor. No action needed. <u>View</u></div>
+<div class="card hero"><span class="n">2</span><span class="muted">Available for new settlements</span>
+<div class="big">$2,805.00</div><div class="muted" style="font-size:5.5pt">Money not yet kept for any payment</div>
+<div class="bar"><i style="width:53.5%;background:#0E7C66"></i><i style="width:24.5%;background:#fff;background-image:repeating-linear-gradient(45deg,#0B1F33 0 .5px,#fff .5px 3px)"></i><i style="width:22%;background:#C9D6EA"></i></div>
+<div class="leg"><span class="sw" style="background:#0E7C66"></span><span>Available</span><b>$2,805.00</b>
+<span class="sw" style="background-image:repeating-linear-gradient(45deg,#0B1F33 0 .5px,#fff .5px 3px)"></span><span>Kept for upcoming payments</span><b>$1,285.00</b>
+<span class="sw" style="background:#C9D6EA"></span><span>On its way to creditors</span><b>$1,150.00</b>
+<span></span><span><span class="n">3</span><b>In your account</b></span><b>$5,240.00</b></div>
+</div>
+<div class="card"><div class="row"><span><span class="n">4</span><b>Deposit on the way</b><br><span class="muted">Drafted Dec 1 · not counted yet</span></span><span class="amt">+$410.00</span></div></div>
+<div class="sec"><span class="n">5</span>Next payment</div>
+<div class="card"><div class="row"><span><b>Northway Bank</b> · 2 of 3<br><span class="muted">ACH · Dec 5</span></span><span style="text-align:right"><span class="amt">$620.00</span><br><span class="st s-sch">◷ Scheduled</span></span></div></div>
+<div class="sec">Recent activity · <u>See all</u></div>
+<div class="li row"><span>Deposit · Dec 1</span><span class="st s-pend">⋯ Pending</span><span class="amt">+410.00</span></div>
+<div class="li row"><span>Check → Bluefield</span><span class="st s-pend">→ Check sent</span><span class="amt">−1,150.00</span></div>
+<div class="tabbar"><div class="on"><b>⌂</b>Home</div><div><b>⇄</b>Payments</div><div><b>☰</b>Activity</div><div><b>?</b>Help</div></div>
+</div></div>
+
+<div class="phwrap"><div class="phcap">2 · Upcoming settlement payments</div>
+<div class="phone">
+<div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+<div class="ttl">Payments</div>
+<div class="seg"><div class="on">Upcoming &amp; active</div><div>Completed</div></div>
+<div class="sec">Needs attention</div>
+<div class="card alert"><div class="row"><span><b>Harbor Retail Credit</b><br><span class="muted">ACH · returned Nov 24</span></span><span style="text-align:right"><span class="amt">$480.00</span><br><span class="st s-bad">↩ Returned</span></span></div><div class="muted" style="font-size:5.5pt">We'll send it again after checking details · Case CS-3318</div></div>
+<div class="sec">On its way</div>
+<div class="card"><div class="row"><span><b>Bluefield Card Services</b><br><span class="muted">Check #1042 · issued Nov 26</span></span><span style="text-align:right"><span class="amt">$1,150.00</span><br><span class="st s-pend">→ Check sent</span></span></div><div class="muted" style="font-size:5.5pt">Waiting for Bluefield to cash it</div></div>
+<div class="sec">Scheduled · money kept aside</div>
+<div class="card"><div class="row"><span><b>Northway Bank</b> · 2 of 3<br><span class="muted">ACH · Dec 5</span></span><span style="text-align:right"><span class="amt">$620.00</span><br><span class="st s-sch">◷ Scheduled</span></span></div>
+<div class="row" style="margin-top:.6mm"><span class="muted">Program fee · Dec 5</span><span class="amt">$185.00</span></div></div>
+<div class="sec">Planned · no money kept aside yet</div>
+<div class="card" style="border-style:dashed"><div class="row"><span><b>Northway Bank</b> · 3 of 3<br><span class="muted">Method TBC · around Jan 5</span></span><span style="text-align:right"><span class="amt">$620.00</span><br><span class="st s-plan">○ Planned</span></span></div></div>
+<div class="muted" style="font-size:5.4pt;margin:.6mm">✓ 1 completed this month · <u>View completed</u></div>
+<div class="tabbar"><div><b>⌂</b>Home</div><div class="on"><b>⇄</b>Payments</div><div><b>☰</b>Activity</div><div><b>?</b>Help</div></div>
+</div></div>
+
+<div class="ann"><b>Screen 2: Upcoming payments</b><ol>
+<li>Grouped by <b>status</b>, not just date: problems first, then on its way, scheduled and planned.</li>
+<li>"Scheduled" says money <i>is</i> kept aside. "Planned" has a dashed card and says it is <i>not</i>. This matches the balance numbers.</li>
+<li>How it's paid is always shown, because it sets expectations: a check waits for the creditor to cash it.</li>
+<li>Finished payments sit in their own tab, so planned and finished never mix.</li>
+<li>Fees are shown next to their payment, so nothing is hidden.</li>
+</ol></div>
+</div>
+
+<h2>Design rules</h2>
+<div class="g3" style="grid-template-columns:repeat(4,1fr);gap:2mm" >
+<div class="box soft small"><b>1 · Keep it simple.</b> No money expertise needed.</div>
+<div class="box soft small"><b>2 · Available means available.</b> Never show incoming money as usable.</div>
+<div class="box soft small"><b>3 · Be honest about status.</b> Never say "paid" too early.</div>
+<div class="box soft small"><b>4 · Explain problems.</b> Say what it means and what's next.</div>
+<div class="box soft small"><b>5 · Everything is traceable.</b> Every movement has IDs and a history.</div>
+<div class="box soft small"><b>6 · No silent changes.</b> Fixes are new, linked records.</div>
+<div class="box soft small"><b>7 · Respect.</b> Calm, kind words; no scare tactics.</div>
+<div class="box soft small"><b>8 · Accessible.</b> Icons and words, never colour alone.</div>
+</div>
+
+<div class="ftr"><span>Screens are simple sketches with made-up data. The working prototype is linked on page 1.</span><span>4 / 8</span></div>
+</section>
+
+<!-- ============ PAGE 5 ============ -->
+<section class="page">
+<div class="hdr"><b>ClearPath · Product proposal</b><span>5 · Details, activity &amp; problems</span></div>
+<h2>Screens 3–5 <span class="lbl l-mock">made-up data</span></h2>
+<div class="phones">
+
+<div class="phwrap"><div class="phcap">3 · Payment details (check)<span>Mailed is not paid, so unfinished steps are shown</span></div>
+<div class="phone">
+<div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+<div class="muted" style="margin:0 .6mm 1mm">‹ Payments</div>
+<div class="ttl" style="margin-bottom:.2mm">Bluefield Card Services</div>
+<div class="asof">Settlement 1 of 1 · SET-0193</div>
+<div class="card hero"><div class="mid">$1,150.00</div><span class="st s-pend">→ Check mailed · not cashed yet</span>
+<p style="margin:1mm 0 0;font-size:5.8pt">The check was mailed Nov 26. The payment completes when Bluefield deposits it and it clears. Until then, $1,150 stays in your account, held for this payment.</p></div>
+<div class="sec">Step by step</div>
+<div class="tl">
+<div class="d"><b>Approved by you</b> · Nov 18</div>
+<div class="d"><b>Check #1042 printed</b> · Nov 26</div>
+<div class="d"><b>Mailed</b> · Nov 26</div>
+<div><b>Cashed by Bluefield</b> · waiting</div>
+<div><b>Cleared</b> · payment finished</div>
+</div>
+<div class="sec">Details</div>
+<div class="card" style="font-size:5.6pt">
+<div class="row"><span class="muted">Method</span><span>Check #1042</span></div>
+<div class="row"><span class="muted">Paid from</span><span>Settlement acct ••4821</span></div>
+<div class="row"><span class="muted">Reference</span><span>PAY-24-1042</span></div>
+<div class="row"><span class="muted">Last update</span><span>Dec 2, 9:40 AM ET</span></div>
+</div>
+<div class="btn dis">Proof of payment · ready when finished</div>
+<div class="btn">Something doesn't look right</div>
+<div class="tabbar"><div><b>⌂</b>Home</div><div class="on"><b>⇄</b>Payments</div><div><b>☰</b>Activity</div><div><b>?</b>Help</div></div>
+</div></div>
+
+<div class="phwrap"><div class="phcap">4 · Activity (every record)<span>Old records stay; returns and fixes link to them</span></div>
+<div class="phone">
+<div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+<div class="ttl">Activity</div>
+<div class="search">⌕ Search amount, creditor or reference</div>
+<div class="chips"><span class="on">All</span><span>Deposits</span><span>Payments</span><span>Returns &amp; corrections</span><span>Pending</span></div>
+<div class="sec">December 2026</div>
+<div class="li"><div class="row"><b>Deposit · ACH draft</b><span class="amt">+410.00</span></div><div class="row"><span class="muted">Dec 1</span><span class="st s-pend">⋯ Pending</span></div></div>
+<div class="sec">November 2026</div>
+<div class="li"><div class="row"><b>Check → Bluefield</b><span class="amt">−1,150.00</span></div><div class="row"><span class="muted">Nov 26 · held until cashed</span><span class="st s-pend">→ Check sent</span></div></div>
+<div class="li"><div class="row"><b>Return · Harbor payment</b><span class="amt">+480.00</span></div><div class="row"><span class="muted">Nov 24 · ↔ linked to Nov 20</span><span class="st s-bad">↩ Return</span></div></div>
+<div class="li"><div class="row"><b>ACH → Harbor</b><span class="amt">−480.00</span></div><div class="row"><span class="muted">Nov 20 · original kept</span><span class="st s-bad">↩ Returned</span></div></div>
+<div class="li"><div class="row"><b>ACH → Northway · 1 of 3</b><span class="amt">−620.00</span></div><div class="row"><span class="muted">Nov 5</span><span class="st s-ok">✓ Completed</span></div></div>
+<div class="li"><div class="row"><b>Program fee · Northway</b><span class="amt">−185.00</span></div><div class="row"><span class="muted">Nov 5</span><span class="st s-ok">✓ Completed</span></div></div>
+<div class="li"><div class="row"><b>Correction · duplicate</b><span class="amt">−410.00</span></div><div class="row"><span class="muted">Nov 4 · ↔ linked to Nov 3</span><span class="st s-sch">⇆ Correction</span></div></div>
+<div class="li"><div class="row"><b>Deposit (recorded twice)</b><span class="amt">+410.00</span></div><div class="row"><span class="muted">Nov 3 · corrected</span><span class="st s-sch">✓ Corrected</span></div></div>
+<div class="tabbar"><div><b>⌂</b>Home</div><div><b>⇄</b>Payments</div><div class="on"><b>☰</b>Activity</div><div><b>?</b>Help</div></div>
+</div></div>
+
+<div class="phwrap"><div class="phcap">5 · Problem: payment came back<span>Plain answers to what happened and what's next</span></div>
+<div class="phone">
+<div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+<div class="muted" style="margin:0 .6mm 1mm">‹ Payments</div>
+<div class="ttl" style="margin-bottom:.4mm">Harbor Retail Credit</div>
+<div class="card alert"><div class="row"><span class="st s-bad">↩ Payment returned</span><span class="mid">$480.00</span></div>
+<div class="muted" style="font-size:5.5pt">Bank transfer · sent Nov 18 · came back Nov 24</div></div>
+<div class="q">What happened?</div><div>Harbor's bank sent this payment back. It couldn't find the account we paid into.</div>
+<div class="q">What does it mean for my money?</div><div>The $480 is back in your account. We're keeping it aside for Harbor, so it isn't counted in Available.</div>
+<div class="q">What happens next?</div><div>Our team is confirming Harbor's payment details and will schedule a new payment. You'll see it here. If this affects your settlement terms, we'll tell you.</div>
+<div class="q">Do I need to do anything?</div><div><b>No action needed right now.</b></div>
+<div class="q">References</div>
+<div class="card" style="font-size:5.5pt;margin-top:.4mm">
+<div class="row"><span class="muted">Case</span><span>CS-3318 · updated Dec 1</span></div>
+<div class="row"><span class="muted">Original</span><span>PAY-24-0977 · TXN-1001</span></div>
+<div class="row"><span class="muted">Return</span><span>TXN-1002 · code R03</span></div></div>
+<div class="btn pri2">Message support about this</div>
+<div class="tabbar"><div><b>⌂</b>Home</div><div class="on"><b>⇄</b>Payments</div><div><b>☰</b>Activity</div><div><b>?</b>Help</div></div>
+</div></div>
+</div>
+
+<h2>What happens when something goes wrong <span class="small muted" style="font-weight:400">· every message says what happened, when, what it means for my money, what's next, whether to act, and how to get help</span></h2>
+<table>
+<tr><th style="width:11%">Problem</th><th style="width:14%">What causes it</th><th style="width:19%">What the customer sees</th><th style="width:16%">Effect on their money</th><th style="width:12%">Customer does</th><th>What our team does → how it's fixed</th></tr>
+<tr><td><b>1 · Deposit on the way</b></td><td>Requested from their bank, not arrived yet</td><td>"Deposit on the way · not counted yet"</td><td>Not counted anywhere yet</td><td>Nothing</td><td>Nothing; it's added once it arrives</td></tr>
+<tr><td><b>2 · Deposit sent back</b></td><td>Their bank returns it (e.g. not enough money)</td><td>"Your Dec 1 deposit didn't go through. Your payments are still covered."</td><td>Removed from "on the way"; payments checked</td><td>Pick a new date, or contact us</td><td>Check upcoming payments; move them if needed. No retry without asking <span class="lbl l-asm">A</span></td></tr>
+<tr><td><b>3 · Payment not sent</b></td><td>Rejected before money left</td><td>"Couldn't be sent. Your $620 is still kept for Northway."</td><td>Stays kept aside for that creditor</td><td>Nothing</td><td>Fix the cause and send again; warn the creditor if a deadline is close</td></tr>
+<tr><td><b>4 · Payment slow</b></td><td>No bank update in time, or check not cashed</td><td>"Taking longer than usual. Last update: sent Dec 5." No guessed date.</td><td>Still held for the payment</td><td>Nothing</td><td>Trace it with the bank; later, cancel and resend the check</td></tr>
+<tr><td><b>5 · Payment returned</b></td><td>The other bank sends it back</td><td>Screen 5</td><td>Added back; kept for that creditor</td><td>Usually nothing</td><td>Confirm details, send again, keep both records linked</td></tr>
+<tr><td><b>6 · Payment reversed</b></td><td>We undo it (mistake, recall, cancelled check)</td><td>"Reversed because [reason]. See the linked record."</td><td>New linked record; money returns when done</td><td>Nothing</td><td>Two people approve; saved in history; new payment if needed</td></tr>
+<tr><td><b>7 · Same bank message twice</b></td><td>The bank sends one update twice</td><td>Nothing; no double record</td><td>None: repeats are ignored (each message has a unique ID)</td><td>Nothing</td><td>Automatic. If one slips through, a correction record fixes it</td></tr>
+<tr><td><b>8 · Balance doesn't match</b></td><td>Daily bank check differs, or customer reports it</td><td>"We're double-checking part of your balance"</td><td>Shown as "being checked", not confirmed</td><td>Can tap "Something doesn't look right"</td><td>Investigate → add a correction record → tell the customer</td></tr>
+<tr><td><b>9 · Missing bank update</b></td><td>Update never arrives, or arrives out of order</td><td>"Last confirmed: [status], [time]"</td><td>Stays at the last confirmed status</td><td>Nothing</td><td>Ask the bank or use the daily bank file; manual changes are logged</td></tr>
+<tr><td><b>10 · Disputed payment</b></td><td>Customer or creditor questions it</td><td>"Being reviewed · case CS-xxxx"</td><td>No change until it's settled</td><td>Share information if asked</td><td>Gather proof (trace number, cashed check, wire reference); add the outcome as a linked record</td></tr>
+</table>
+
+
+<div class="ftr"><span>Bank codes and time limits are examples, to be set with the bank. Customer messages are checked by compliance.</span><span>5 / 8</span></div>
+</section>
+
+<!-- ============ PAGE 6 ============ -->
+<section class="page">
+<div class="hdr"><b>ClearPath · Product proposal</b><span>6 · Requirements</span></div>
+<h2>What we will build, and how we'll test it</h2>
+<p class="small"><b>How we ranked them:</b> <span class="pri p0">P0</span> = must have; without it, customers can't correctly answer "how much is mine, is it paid, what went wrong". <span class="pri p1">P1</span> = important; saves support time or speeds up fixes. <span class="pri p2">P2</span> = nice to have. A value marked [T] is a time limit we will agree with engineering and the bank.</p>
+<table class="req">
+<tr><th style="width:5%">ID</th><th style="width:5%">Priority</th><th style="width:25%">Feature · user story</th><th>How we know it works (acceptance criteria)</th></tr>
+<tr><td>R1</td><td><span class="pri p0">P0</span></td><td><b>Balance breakdown.</b> As a customer, I want to see what's available, kept aside, on its way and in total, so I don't count money that's already promised.</td><td class="ac"><i>Given</i> $5,240 in the account, $1,150 on its way and $1,285 kept aside, <i>when</i> Home opens, <i>then</i> the big number shows $2,805.00 Available, <i>and</i> the parts add up exactly to $5,240, <i>and</i> the update time is shown. Deposits on the way and planned payments are never counted in Available or the total.</td></tr>
+<tr><td>R2</td><td><span class="pri p0">P0</span></td><td><b>Deposits on the way.</b> As a customer, I want to see a deposit that hasn't arrived yet, so I know it isn't counted.</td><td class="ac"><i>Given</i> a deposit requested but not arrived, <i>then</i> it shows as "on the way" with its amount and date, outside the balance bar. <i>When</i> the bank confirms it, <i>then</i> it is added once, and shows as done at the next refresh [T].</td></tr>
+<tr><td>R3</td><td><span class="pri p0">P0</span></td><td><b>Upcoming payments.</b> As a customer, I want my payments grouped by status, so I know what's next and what's kept aside.</td><td class="ac">Each payment shows creditor, amount, how it's paid (or "to be confirmed"), date, and a status with an icon and words. Groups appear in this order: Needs attention, On its way, Scheduled, Planned. Planned payments say "no money kept aside yet" and are not counted as kept aside. Completed payments appear only under Completed.</td></tr>
+<tr><td>R4</td><td><span class="pri p0">P0</span></td><td><b>Payment details, step by step.</b> As a customer, I want to see each step of a payment, so I know if the creditor really got paid.</td><td class="ac"><i>Given</i> a check that has been mailed, <i>when</i> I open it, <i>then</i> "mailed" shows as done, "cashed" and "cleared" show as not done, and the words "Completed" or "Paid" do not appear. It shows "Completed" only after the check clears, a transfer is confirmed or a wire is confirmed. Reference, settlement ID and last update are shown.</td></tr>
+<tr><td>R5</td><td><span class="pri p0">P0</span></td><td><b>Records that are never changed.</b> As a customer or staff member, I want returns and fixes to appear as linked records, so I can see what changed and why.</td><td class="ac"><i>Given</i> a returned payment, <i>then</i> both the original and the return appear, linked to each other, and the original keeps its amount and dates. The system refuses any edit or delete of a saved record (checked by an automated test and the audit log). Staff see the same records plus the bank's messages.</td></tr>
+<tr><td>R6</td><td><span class="pri p0">P0</span></td><td><b>Returned payments</b> <span class="lbl l-val">problem</span>. As a customer, I want to know right away when a payment comes back and what it means, so my deal isn't at risk without me knowing.</td><td class="ac"><i>Given</i> the bank sends a payment back, <i>then</i> within [T] minutes the status shows "Returned", the money is added back as a new record and kept for that creditor (Available doesn't change), and the problem screen answers all the questions. A support case is opened automatically with the bank code and references. No new payment date is shown until one is set.</td></tr>
+<tr><td>R7</td><td><span class="pri p0">P0</span></td><td><b>Failed or slow payments</b> <span class="lbl l-val">problem</span>. As a customer, I want to be told when a payment fails or is slow, so I don't wrongly assume it's done.</td><td class="ac"><i>Given</i> no bank update within the expected time [T], <i>then</i> the status shows "Taking longer" with the last known status and time, the money stays held, a task is created for the team, and no date is shown unless the bank gave one. <i>Given</i> a payment rejected before sending, <i>then</i> it shows "Not sent" and the money stays kept for that creditor.</td></tr>
+<tr><td>R8</td><td><span class="pri p1">P1</span></td><td><b>Reporting a wrong balance</b> <span class="lbl l-val">problem</span>. As a customer, I want to flag a number that looks wrong, so it gets checked with everything attached.</td><td class="ac">Tapping "Something doesn't look right" opens a case with the record ID, the balance and the time, and shows the case number. Progress shows in Help. <i>Given</i> the daily check finds a mismatch, <i>then</i> the affected amount shows as "being checked" and is not shown as confirmed until it's sorted.</td></tr>
+<tr><td>R9</td><td><span class="pri p1">P1</span></td><td><b>Alerts.</b> As a customer, I want a phone alert when a payment completes, fails, comes back or is slow, or when a deposit fails, so I don't have to keep checking.</td><td class="ac">Exactly one alert per change, even if the bank sends the update twice, sent within [T] minutes. The lock screen shows no amounts or account numbers. Tapping it opens the right screen. Customers can turn off each type.</td></tr>
+<tr><td>R10</td><td><span class="pri p2">P2</span></td><td><b>Search and filters.</b> As a customer, I want to search and filter my activity, so I can find a payment quickly.</td><td class="ac">Filter by type, status and date. Search by amount, name or reference. Results appear within 1 second for 95% of searches over 2 years of history. If nothing matches, the screen says so.</td></tr>
+</table>
+<div class="box soft small"><b>Always required (P0):</b> every balance shows when it was updated, with a "may be out of date" warning if it's old [T] · status uses icons and words, with good contrast and large-text support (WCAG 2.2 AA) · personal data is hidden where possible, and staff access is limited and logged · all wording checked for plain language and by compliance.</div>
+
+<h2>Tracing money: records are added, never changed (supports R5–R8)</h2>
+<table class="trace">
+<tr><th>Record ID</th><th>Date</th><th>Type</th><th>What it is</th><th class="num">Amount</th><th>Links to</th><th>History (only ever added to)</th></tr>
+<tr><td>TXN-0981</td><td>Nov 3</td><td>Deposit</td><td>From Maya's bank</td><td class="num">+410.00</td><td>—</td><td>Requested Nov 1 → Arrived Nov 3</td></tr>
+<tr><td>TXN-0982</td><td>Nov 3</td><td>Deposit</td><td>Same deposit recorded twice by mistake</td><td class="num">+410.00</td><td>dup of 0981</td><td>Found by the daily bank check, Nov 4</td></tr>
+<tr><td>TXN-0990</td><td>Nov 4</td><td>Correction</td><td>Cancels the double entry</td><td class="num">−410.00</td><td>↔ TXN-0982</td><td>Approved by two team members · customer told</td></tr>
+<tr><td>TXN-1001</td><td>Nov 20</td><td>Payment</td><td>Bank transfer to Harbor · PAY-24-0977</td><td class="num">−480.00</td><td>SET-0207</td><td>Approved Nov 14 → Sent Nov 18 → Confirmed Nov 20 → <b>Came back Nov 24</b></td></tr>
+<tr><td>TXN-1002</td><td>Nov 24</td><td>Return</td><td>Money sent back (code R03: account not found)</td><td class="num">+480.00</td><td>↔ TXN-1001 · case CS-3318</td><td>Kept aside for Harbor (SET-0207)</td></tr>
+</table>
+<p class="small">Every record keeps an ID, type, amount, currency, dates, status, from and to, payment type, bank reference, settlement ID, linked records, full history, whether it matches the bank, and the reason for any problem. <b>Simple meanings:</b> a <b>record</b> is one line in the money history. A <b>payment instruction</b> is our request to pay. A <b>payment</b> is the money actually moving. A <b>settlement</b> is the deal with a creditor, paid by one or more payments. A <b>deposit</b> is money the customer adds. A <b>return</b> is money another bank sends back. A <b>reversal</b> is us undoing a payment. A <b>correction</b> fixes our own recording mistake.</p>
+
+<div class="ftr"><span>[T] = a time limit to agree with engineering and the bank during discovery.</span><span>6 / 8</span></div>
+</section>
+
+<!-- ============ PAGE 7 ============ -->
+<section class="page">
+<div class="hdr"><b>ClearPath · Product proposal</b><span>7 · Plan, dependencies &amp; risks</span></div>
+
+<h2>First version (MVP): what's in and what's out</h2>
+<div class="g2">
+<div class="box acc small"><b>In the first version (R1–R7 + "always required")</b><br>Balance breakdown · deposits on the way · upcoming payments by status · step-by-step payment details · full activity history with linked records · screens for returned, failed and slow payments · "updated at" times · "Message support" with references attached · a read-only staff view of the same records.</div>
+<div class="box small"><b>Not in the first version, and why</b><br>Phone alerts (R9; existing email/SMS covers urgent cases) · reporting a wrong balance in the app (R8; via support for now) · search and filters (R10) · forecasts · withdrawals, payments or accepting deals in the app (these stay in existing flows; more legal and operational work). <i>Trade-off:</i> at launch customers must open the app or rely on existing messages. In return, we ship correct numbers first.</div>
+</div>
+
+<h2>Phased plan <span class="lbl l-asm">rough estimate · depends on team size, bank readiness and research results</span></h2>
+<table>
+<tr><th style="width:13%">Phase</th><th style="width:8%">Length</th><th style="width:27%">Main work</th><th style="width:19%">Result</th><th style="width:15%">Needs</th><th>Done when</th></tr>
+<tr><td><b>0 · Learn</b></td><td>4–6 wks</td><td>Talk to 6–8 customers; talk to support, finance and operations; check what the bank can send us; agree balance rules; test a clickable prototype</td><td>Problem confirmed; agreed balance rules; list of bank updates per payment type; tested prototype</td><td>Bank access; support call data</td><td>≥80% of test tasks done correctly; finance approves the balance rules; bank confirms its updates</td></tr>
+<tr><td><b>1 · First version</b></td><td>10–14 wks</td><td>Connect to our records; receive bank updates; build the balance logic and the 5 screens; staff view; run 2 weeks in the background comparing with the bank</td><td>R1–R7 live for 5–10% of customers</td><td>Change-proof records; bank updates; support case system</td><td>Balance matches the bank ≥99.9% of the time; no critical bugs; support team trained</td></tr>
+<tr><td><b>2 · Improve</b></td><td>8–10 wks</td><td>Phone alerts; report a wrong balance; search and filters; case progress in Help; better staff tools</td><td>R8–R10; richer payment history</td><td>Alert service; support system link</td><td>Fewer calls and faster alerts, as planned; no rise in complaints</td></tr>
+<tr><td><b>3 · Smarter</b></td><td>Later</td><td>"On track for your next deal" forecasts; early warnings; spotting unusual activity</td><td>Insights</td><td>Clean history data</td><td>Earlier phases clearly improved understanding and trust</td></tr>
+</table>
+
+<div class="g2">
+<div>
+<h2>What we depend on</h2>
+<ul class="small">
+<li><b>One true source for balances:</b> a money record that can only be added to, checked against the bank every day.</li>
+<li><b>Settlement system:</b> deal IDs, payment schedules, approvals and fees.</li>
+<li><b>The bank and payment partners:</b> returned-payment files and codes, check mailed and cashed data, wire confirmations, and a unique ID on every message.</li>
+<li><b>The daily check</b> against the bank, and a queue for mismatches.</li>
+<li><b>Login, support case system and alert service.</b></li>
+<li><b>Security and privacy:</b> hide personal data, limit staff access, keep logs.</li>
+</ul>
+</div>
+<div>
+<h2>How our team handles a problem</h2>
+<div class="flow" style="flex-wrap:wrap;row-gap:1.6mm">
+<div><b>Alert</b>Bank message or daily check</div>
+<div><b>Sort</b>Work out the type of problem</div>
+<div><b>Customer</b>App status and message updated</div>
+<div><b>Case</b>Opened with all references</div>
+</div>
+<div class="flow">
+<div><b>Look into it</b>Trace it with the bank</div>
+<div><b>Act</b>Fix details, resend, reverse</div>
+<div><b>Record</b>New linked record, approved by two people</div>
+<div><b>Close</b>Outcome shown to customer</div>
+</div>
+</div>
+</div>
+
+<h2>Risks and how we reduce them</h2>
+<table>
+<tr><th style="width:20%">Risk</th><th style="width:7%">Likely?</th><th style="width:7%">Impact</th><th>How we reduce it</th><th style="width:15%">Owner</th></tr>
+<tr><td>Wrong Available balance shown</td><td>Medium</td><td>High</td><td>One place calculates it; 2 weeks of background comparison with the bank; show "being checked" instead of guessing</td><td>Engineering + Finance</td></tr>
+<tr><td>Status out of date</td><td>High</td><td>Medium</td><td>"Updated at" on every number; warning when old; regular re-checks</td><td>Engineering</td></tr>
+<tr><td>Bank messages repeated, missing or out of order</td><td>Medium</td><td>High</td><td>Ignore repeats by message ID; only allow valid status moves; fill gaps from the daily bank file</td><td>Engineering + Bank</td></tr>
+<tr><td>Bank is slow or sends little data (e.g. no "check cashed" data)</td><td>Medium</td><td>High</td><td>Confirm in Phase 0; be honest in the app ("mailed", not "paid"); never guess dates</td><td>Partner manager</td></tr>
+<tr><td>Our records don't match the bank</td><td>Medium</td><td>High</td><td>Daily check, mismatch queue, approved correction records</td><td>Finance operations</td></tr>
+<tr><td>Confusing or scary wording</td><td>Medium</td><td>High</td><td>Plain-language guide; compliance review; test that people understand it</td><td>Product + Compliance</td></tr>
+<tr><td>Data security and privacy</td><td>Low</td><td>High</td><td>No amounts in alerts; hide data; limited staff access; logs</td><td>Security</td></tr>
+<tr><td>Support team not ready for the volume of problems</td><td>Medium</td><td>Medium</td><td>Estimate from past returns; written guides; start with a small group</td><td>Operations lead</td></tr>
+</table>
+
+<h2>Open questions (most important first)</h2>
+<table>
+<tr><th style="width:15%">Area</th><th>Question</th></tr>
+<tr><td><b>Finance</b> ★</td><td>How is "available" defined today in statements and by support staff? Must the app match it exactly? When does sent money leave the bank balance?</td></tr>
+<tr><td><b>Bank</b> ★</td><td>Which updates does the bank send for each payment type, how fast, and how (live or daily file)? Can we get "check cashed" data?</td></tr>
+<tr><td><b>Engineering</b> ★</td><td>Are our money records change-proof with full history today? Do we store the bank's message IDs?</td></tr>
+<tr><td><b>Operations</b></td><td>Who owns resending a returned payment? How are deals with close deadlines handled first?</td></tr>
+<tr><td><b>Customers</b></td><td>Which label do people understand best ("Available for new settlements" or "Unallocated")? Do they want withdrawals in the app?</td></tr>
+<tr><td><b>Compliance / security</b></td><td>What must we say about fees and deal status? What rules apply to customer messages? What can appear in a phone alert?</td></tr>
+</table>
+
+<div class="ftr"><span>Timelines are estimates, not promises.</span><span>7 / 8</span></div>
+</section>
+
+<!-- ============ PAGE 8 ============ -->
+<section class="page">
+<div class="hdr"><b>ClearPath · Product proposal</b><span>8 · Success measures, research &amp; recommendation</span></div>
+
+<h2>How we'll measure success <span class="lbl l-asm">targets are guesses to test · no starting numbers are made up</span></h2>
+<table>
+<tr><th style="width:15%">Measure</th><th style="width:20%">What it is · how it's calculated</th><th style="width:24%">Starting point: how we'll find it</th><th style="width:14%">Target (to test)</th><th style="width:15%">Data from</th><th>How often</th></tr>
+<tr><td><b>★ Main measure: customers understand their money</b><br><span class="muted">customer outcome</span></td><td>% of customers asked who correctly say (a) how much is available and (b) whether their latest payment is finished. Both correct ÷ all asked.</td><td>Not known today. Ask 2 quick questions about the current experience (at least 100 customers) during Phase 0.</td><td>≥ 80%, or 25 points higher than today</td><td>In-app survey; user tests</td><td>Monthly</td></tr>
+<tr><td><b>Support calls about money and payments</b><br><span class="muted">customer + operations</span></td><td>Calls tagged "balance / payment status / where's my payment" per 1,000 active customers.</td><td>Re-tag the last 90 days of calls by reason, after agreeing how to tag.</td><td>30% fewer after 90 days</td><td>Support system</td><td>Weekly</td></tr>
+<tr><td><b>Time to show a problem</b><br><span class="muted">reliability</span></td><td>Typical time from the bank telling us about a problem to the customer seeing it in the app.</td><td>Measure today's delay from case records.</td><td>Usually within 1 hour; almost always within 4</td><td>System logs</td><td>Weekly</td></tr>
+<tr><td><b>Balance accuracy</b><br><span class="muted">reliability</span></td><td>% of days the app's balance exactly matches the bank-checked balance at end of day.</td><td>Measured during the 2-week background run before launch.</td><td>≥ 99.9%; every miss reviewed</td><td>Daily bank check</td><td>Daily</td></tr>
+<tr><td><b>Complete records</b><br><span class="muted">operations quality</span></td><td>% of records that have a bank reference, deal ID, full history, and links for returns and fixes.</td><td>Check a sample of 200 of today's records.</td><td>100% for first-version record types</td><td>Data check</td><td>Monthly</td></tr>
+<tr><td><b>Time to solve a "where's my payment" case</b><br><span class="muted">operations</span></td><td>Typical staff time to close the case.</td><td>Support system data, last 90 days.</td><td>40% faster (to test)</td><td>Support system</td><td>Monthly</td></tr>
+</table>
+<p class="small"><b>Things that must not get worse:</b> customers keeping up deposits, customers staying in the program, and the number of complaints. Number of app opens is <i>not</i> a success measure, because checking more often can mean more worry. <b>When we measure:</b> <i>Before launch:</i> starting points, background accuracy run, prototype test · <i>Pilot (5–10% of customers):</i> compare with similar customers who don't have it · <i>30 days:</i> accuracy, speed, bugs · <i>60 days:</i> support calls, repeat survey · <i>90 days:</i> decide whether to launch to everyone.</p>
+
+<h2>Checking the problem before we build</h2>
+<div class="g2">
+<div>
+<h3>Customers: 6–8 interviews <span class="lbl l-val">to check</span></h3>
+<p class="small"><b>Who:</b> 3–36 months in the program, at least one deal agreed. Include some who had a deposit or payment come back, people who call support often and rarely, and both iPhone and Android users. <b>What we think is true:</b> (1) people read the total as available, (2) they can't tell "sent" from "done", (3) they learn about problems late. <b>Confirmed if</b> at least 5 of 8 describe this confusion without prompting and support data shows it. <b>Wrong if</b> most can answer correctly with today's tools.</p>
+<ul class="small">
+<li>"Tell me about the last time you checked your account. What were you looking for?"</li>
+<li>"What does 'pending' mean to you here? How much could you count on today?"</li>
+<li>"How do you know a creditor has been paid?"</li>
+<li>"Tell me about a time a deposit or payment went wrong. How did you find out, and what did you do?"</li>
+<li>"When you're unsure, what do you do? How would you like to hear about a problem?"</li>
+</ul>
+<h3>Support, finance and leaders</h3>
+<p class="small"><b>Support and operations:</b> top reasons people call; how a "where's my check" is looked into today and with which tools; how many payments come back for each type; time to fix. <b>Finance:</b> how often our records and the bank differ, and why; today's definition of "available". <b>Leaders:</b> which result matters most (customers finishing, cost to serve, complaints), and whether they're comfortable showing live balances.</p>
+</div>
+<div>
+<h3>Banks and payment partners</h3>
+<ul class="small">
+<li>Which updates do you send for bank transfers, checks and wires? Live or in a daily file? How fast?</li>
+<li>Do you send return codes and trace numbers for bank transfers, and when?</li>
+<li>Can we get check mailed and cashed data? How do cancelling and re-issuing work?</li>
+<li>What does a wire confirmation include? How do rejections and recalls work?</li>
+<li>Does every message have a unique, stable ID? Do messages arrive in order? How do we get missed ones?</li>
+<li>Error codes, retry options, and a test environment.</li>
+</ul>
+<h3>Prototype test (8 people, made-up data)</h3>
+<table>
+<tr><th>Task</th><th class="num">Pass mark</th></tr>
+<tr><td>Find what's available, on the way in, and kept aside</td><td class="num">≥ 90% correct</td></tr>
+<tr><td>Find the next payment and say if money is kept for it</td><td class="num">≥ 90%</td></tr>
+<tr><td>Say whether the Bluefield check payment is finished</td><td class="num">≥ 85%</td></tr>
+<tr><td>Explain what the Harbor return means and whether to act</td><td class="num">≥ 80%</td></tr>
+<tr><td>Find the reference number of a payment</td><td class="num">≥ 80% within 60 s</td></tr>
+</table>
+</div>
+</div>
+
+<h2>Recommendation</h2>
+<div class="callout" style="font-size:7.4pt">Spend <b>4–6 weeks learning first</b>: confirm the problem, agree the balance rules and check what data the bank can give us. Then build a <b>small first version that gets the money right</b>: an honest balance breakdown, payment status that fits each payment type, records that are never changed, and problem screens that say what it means for your money. <b>Launch only after a 2-week background test proves the balances match the bank.</b> Start with 5–10% of customers, and grow only when understanding improves and support calls fall, without anything important getting worse. ClearPath should win trust by being right and clear, not by adding features.</div>
+<p class="small muted"><b>Use of AI.</b> An AI assistant (Claude, by Anthropic) helped structure this document, write and simplify the wording, lay out the screens and build the clickable prototype. No real personal, banking or customer data was shared with it; all people, companies, figures and IDs are made up. The author checked the general facts marked on page 3 against public sources and is responsible for all recommendations.</p>
+
+<div class="ftr"><span>All figures are made up. Targets are guesses to be tested.</span><span>8 / 8</span></div>
+</section>
+</body></html>
