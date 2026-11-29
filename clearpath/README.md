@@ -12,8 +12,7 @@ This is a Product Manager take-home assignment: *Mobile Personal Finance Managem
 | [`prototype/index.html`](prototype/index.html) | The working prototype. It is one self-contained page, so you can open it in any browser |
 | `proposal/clearpath-source.html` | The HTML source the PDF is printed from |
 
-**Live prototype:** https://claude.ai/artifact/4RsbhMmFK1U31xCRQgGFoB  
-**On GitHub Pages:** https://abhinav-git44.github.io/northstar/clearpath/prototype/ (when Pages is enabled for this repo)
+**Live prototype:** https://abhinav-git44.github.io/northstar/clearpath/prototype/
 
 ## The idea in one line
 
